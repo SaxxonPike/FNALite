@@ -37,7 +37,7 @@ namespace Microsoft.Xna.Framework.Input
 
 		#region Public Properties
 
-		public static IntPtr WindowHandle
+		public static unsafe SDL_Window* WindowHandle
 		{
 			get;
 			set;
@@ -55,27 +55,27 @@ namespace Microsoft.Xna.Framework.Input
 		/// In this case, check IsScreenKeyboardShow instead.
 		/// </summary>
 		/// <returns>True if text input state is active</returns>
-		public static bool IsTextInputActive()
+		public static unsafe bool IsTextInputActive()
 		{
 			return FNAPlatform.IsTextInputActive(WindowHandle);
 		}
 
-		public static bool IsScreenKeyboardShown()
+		public static unsafe bool IsScreenKeyboardShown()
 		{
 			return FNAPlatform.IsScreenKeyboardShown(WindowHandle);
 		}
 
-		public static bool IsScreenKeyboardShown(IntPtr window)
+		public static unsafe bool IsScreenKeyboardShown(SDL_Window* window)
 		{
 			return FNAPlatform.IsScreenKeyboardShown(window);
 		}
 
-		public static void StartTextInput()
+		public static unsafe void StartTextInput()
 		{
 			FNAPlatform.StartTextInput(WindowHandle);
 		}
 
-		public static void StopTextInput()
+		public static unsafe void StopTextInput()
 		{
 			FNAPlatform.StopTextInput(WindowHandle);
 		}
@@ -85,7 +85,7 @@ namespace Microsoft.Xna.Framework.Input
 		/// This is used to set the location of the IME suggestions
 		/// </summary>
 		/// <param name="rectangle">Text input location relative to GameWindow.ClientBounds</param>
-		public static void SetInputRectangle(Rectangle rectangle)
+		public static unsafe void SetInputRectangle(Rectangle rectangle)
 		{
 			FNAPlatform.SetTextInputRectangle(WindowHandle, rectangle);
 		}

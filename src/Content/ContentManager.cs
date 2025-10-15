@@ -375,19 +375,6 @@ namespace Microsoft.Xna.Framework.Content
 
 					result = new Song(fileName);
 				}
-				else if (typeof(T) == typeof(Video))
-				{
-					// Video can't use the stream, get the file name and free the handle
-					string fileName = (stream as FileStream).Name;
-					stream.Close();
-
-					result = new Video(fileName, GetGraphicsDevice());
-					FNALoggerEXT.LogWarn(
-						"Video " +
-						fileName +
-						" does not have an XNB file! Hacking Duration property!"
-					);
-				}
 				else
 				{
 					stream.Close();
@@ -649,10 +636,6 @@ namespace Microsoft.Xna.Framework.Content
 			else if (typeof(T) == typeof(Song))
 			{
 				return CheckRawExtensions(assetName, SongReader.supportedExtensions);
-			}
-			else if (typeof(T) == typeof(Video))
-			{
-				return CheckRawExtensions(assetName, VideoReader.supportedExtensions);
 			}
 			return null;
 		}

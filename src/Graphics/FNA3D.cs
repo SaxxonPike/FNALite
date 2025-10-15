@@ -11,6 +11,9 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework.Graphics
@@ -134,7 +137,7 @@ namespace Microsoft.Xna.Framework.Graphics
 			public int backBufferHeight;
 			public SurfaceFormat backBufferFormat;
 			public int multiSampleCount;
-			public IntPtr deviceWindowHandle;
+			public unsafe SDL_Window* deviceWindowHandle;
 			public byte isFullScreen;
 			public DepthFormat depthStencilFormat;
 			public PresentInterval presentationInterval;
@@ -149,92 +152,104 @@ namespace Microsoft.Xna.Framework.Graphics
 		[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 		public delegate void FNA3D_LogFunc(IntPtr msg);
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_HookLogFunctions(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_HookLogFunctions(
 			FNA3D_LogFunc info,
 			FNA3D_LogFunc warn,
 			FNA3D_LogFunc error
-		);
+		)
+		{
+		}
 
 		#endregion
 
 		#region Driver Functions
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern uint FNA3D_PrepareWindowAttributes();
-		
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetDrawableSize(
-			IntPtr window,
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static uint FNA3D_PrepareWindowAttributes()
+		{
+			return 0;
+		}
+
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_GetDrawableSize(
+			SDL_Window* window,
 			out int w,
 			out int h
-		);
+		)
+		{
+			w = 0;
+			h = 0;
+		}
 
 		#endregion
 
 		#region Init/Quit
 
 		/* IntPtr refers to an FNA3D_Device* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_CreateDevice(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_CreateDevice(
 			ref FNA3D_PresentationParameters presentationParameters,
 			byte debugMode
-		);
+		)
+		{
+			return 0;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_DestroyDevice(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_DestroyDevice(IntPtr device) {}
 
 		#endregion
 
 		#region Presentation
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SwapBuffers(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_SwapBuffers(
 			IntPtr device,
 			ref Rectangle sourceRectangle,
 			ref Rectangle destinationRectangle,
-			IntPtr overrideWindowHandle
-		);
+			SDL_Window* overrideWindowHandle
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SwapBuffers(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_SwapBuffers(
 			IntPtr device,
 			IntPtr sourceRectangle, /* null Rectangle */
 			IntPtr destinationRectangle, /* null Rectangle */
-			IntPtr overrideWindowHandle
-		);
+			SDL_Window* overrideWindowHandle
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SwapBuffers(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_SwapBuffers(
 			IntPtr device,
 			ref Rectangle sourceRectangle,
 			IntPtr destinationRectangle, /* null Rectangle */
-			IntPtr overrideWindowHandle
-		);
+			SDL_Window* overrideWindowHandle
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SwapBuffers(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_SwapBuffers(
 			IntPtr device,
 			IntPtr sourceRectangle, /* null Rectangle */
 			ref Rectangle destinationRectangle,
-			IntPtr overrideWindowHandle
-		);
+			SDL_Window* overrideWindowHandle
+		) {}
 
 		#endregion
 
 		#region Drawing
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_Clear(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_Clear(
 			IntPtr device,
 			ClearOptions options,
 			ref Vector4 color,
 			float depth,
 			int stencil
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_DrawIndexedPrimitives(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_DrawIndexedPrimitives(
 			IntPtr device,
 			PrimitiveType primitiveType,
 			int baseVertex,
@@ -244,10 +259,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int primitiveCount,
 			IntPtr indices, /* FNA3D_Buffer* */
 			IndexElementSize indexElementSize
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_DrawInstancedPrimitives(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_DrawInstancedPrimitives(
 			IntPtr device,
 			PrimitiveType primitiveType,
 			int baseVertex,
@@ -258,151 +273,163 @@ namespace Microsoft.Xna.Framework.Graphics
 			int instanceCount,
 			IntPtr indices, /* FNA3D_Buffer* */
 			IndexElementSize indexElementSize
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_DrawPrimitives(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_DrawPrimitives(
 			IntPtr device,
 			PrimitiveType primitiveType,
 			int vertexStart,
 			int primitiveCount
-		);
+		) {}
 
 		#endregion
 
 		#region Mutable Render States
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetViewport(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetViewport(
 			IntPtr device,
 			ref FNA3D_Viewport viewport
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetScissorRect(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetScissorRect(
 			IntPtr device,
 			ref Rectangle scissor
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetBlendFactor(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetBlendFactor(
 			IntPtr device,
 			out Color blendFactor
-		);
+		)
+		{
+			blendFactor = default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetBlendFactor(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetBlendFactor(
 			IntPtr device,
 			ref Color blendFactor
-		);
+		)
+		{
+			blendFactor = default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int FNA3D_GetMultiSampleMask(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static int FNA3D_GetMultiSampleMask(IntPtr device)
+		{
+			return 0;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetMultiSampleMask(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetMultiSampleMask(
 			IntPtr device,
 			int mask
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int FNA3D_GetReferenceStencil(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static int FNA3D_GetReferenceStencil(IntPtr device)
+		{
+			return 0;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetReferenceStencil(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetReferenceStencil(
 			IntPtr device,
 			int reference
-		);
+		) {}
 
 		#endregion
 
 		#region Immutable Render States
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetBlendState(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetBlendState(
 			IntPtr device,
 			ref FNA3D_BlendState blendState
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetDepthStencilState(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetDepthStencilState(
 			IntPtr device,
 			ref FNA3D_DepthStencilState depthStencilState
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_ApplyRasterizerState(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_ApplyRasterizerState(
 			IntPtr device,
 			ref FNA3D_RasterizerState rasterizerState
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_VerifySampler(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_VerifySampler(
 			IntPtr device,
 			int index,
 			IntPtr texture, /* FNA3D_Texture* */
 			ref FNA3D_SamplerState sampler
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_VerifyVertexSampler(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_VerifyVertexSampler(
 			IntPtr device,
 			int index,
 			IntPtr texture, /* FNA3D_Texture* */
 			ref FNA3D_SamplerState sampler
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern unsafe void FNA3D_ApplyVertexBufferBindings(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_ApplyVertexBufferBindings(
 			IntPtr device,
 			FNA3D_VertexBufferBinding* bindings,
 			int numBindings,
 			byte bindingsUpdated,
 			int baseVertex
-		);
+		) {}
 
 		#endregion
 
 		#region Render Targets
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetRenderTargets(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetRenderTargets(
 			IntPtr device,
 			IntPtr renderTargets, /* FNA3D_RenderTargetBinding* */
 			int numRenderTargets,
 			IntPtr depthStencilBuffer, /* FNA3D_Renderbuffer */
 			DepthFormat depthFormat,
 			byte preserveDepthStencilContents
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern unsafe void FNA3D_SetRenderTargets(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static unsafe void FNA3D_SetRenderTargets(
 			IntPtr device,
 			FNA3D_RenderTargetBinding* renderTargets,
 			int numRenderTargets,
 			IntPtr depthStencilBuffer, /* FNA3D_Renderbuffer */
 			DepthFormat depthFormat,
 			byte preserveDepthStencilContents
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_ResolveTarget(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_ResolveTarget(
 			IntPtr device,
 			ref FNA3D_RenderTargetBinding target
-		);
+		) {}
 
 		#endregion
 
 		#region Backbuffer Functions
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_ResetBackbuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_ResetBackbuffer(
 			IntPtr device,
 			ref FNA3D_PresentationParameters presentationParameters
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_ReadBackbuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_ReadBackbuffer(
 			IntPtr device,
 			int x,
 			int y,
@@ -410,74 +437,96 @@ namespace Microsoft.Xna.Framework.Graphics
 			int h,
 			IntPtr data,
 			int dataLen
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetBackbufferSize(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetBackbufferSize(
 			IntPtr device,
 			out int w,
 			out int h
-		);
+		)
+		{
+			w = 0;
+			h = 0;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern SurfaceFormat FNA3D_GetBackbufferSurfaceFormat(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static SurfaceFormat FNA3D_GetBackbufferSurfaceFormat(
 			IntPtr device
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern DepthFormat FNA3D_GetBackbufferDepthFormat(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static DepthFormat FNA3D_GetBackbufferDepthFormat(
 			IntPtr device
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int FNA3D_GetBackbufferMultiSampleCount(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static int FNA3D_GetBackbufferMultiSampleCount(
 			IntPtr device
-		);
+		)
+		{
+			return 0;
+		}
 
 		#endregion
 
 		#region Textures
 
 		/* IntPtr refers to an FNA3D_Texture* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_CreateTexture2D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_CreateTexture2D(
 			IntPtr device,
 			SurfaceFormat format,
 			int width,
 			int height,
 			int levelCount,
 			byte isRenderTarget
-		);
+		)
+		{
+			return default;
+		}
 
 		/* IntPtr refers to an FNA3D_Texture* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_CreateTexture3D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_CreateTexture3D(
 			IntPtr device,
 			SurfaceFormat format,
 			int width,
 			int height,
 			int depth,
 			int levelCount
-		);
+		)
+		{
+			return default;
+		}
 
 		/* IntPtr refers to an FNA3D_Texture* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_CreateTextureCube(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_CreateTextureCube(
 			IntPtr device,
 			SurfaceFormat format,
 			int size,
 			int levelCount,
 			byte isRenderTarget
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeTexture(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeTexture(
 			IntPtr device,
 			IntPtr texture /* FNA3D_Texture* */
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetTextureData2D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetTextureData2D(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -487,10 +536,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetTextureData3D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetTextureData3D(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -502,10 +551,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetTextureDataCube(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetTextureDataCube(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -516,10 +565,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetTextureDataYUV(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetTextureDataYUV(
 			IntPtr device,
 			IntPtr y,
 			IntPtr u,
@@ -530,10 +579,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int uvHeight,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetTextureData2D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetTextureData2D(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -543,10 +592,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetTextureData3D(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetTextureData3D(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -558,10 +607,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetTextureDataCube(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetTextureDataCube(
 			IntPtr device,
 			IntPtr texture,
 			int x,
@@ -572,60 +621,69 @@ namespace Microsoft.Xna.Framework.Graphics
 			int level,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
 		#endregion
 
 		#region Renderbuffers
 
 		/* IntPtr refers to an FNA3D_Renderbuffer* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_GenColorRenderbuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_GenColorRenderbuffer(
 			IntPtr device,
 			int width,
 			int height,
 			SurfaceFormat format,
 			int multiSampleCount,
 			IntPtr texture /* FNA3D_Texture* */
-		);
+		)
+		{
+			return default;
+		}
 
 		/* IntPtr refers to an FNA3D_Renderbuffer* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_GenDepthStencilRenderbuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_GenDepthStencilRenderbuffer(
 			IntPtr device,
 			int width,
 			int height,
 			DepthFormat format,
 			int multiSampleCount
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeRenderbuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeRenderbuffer(
 			IntPtr device,
 			IntPtr renderbuffer
-		);
+		) {}
 
 		#endregion
 
 		#region Vertex Buffers
 
 		/* IntPtr refers to an FNA3D_Buffer* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_GenVertexBuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_GenVertexBuffer(
 			IntPtr device,
 			byte dynamic,
 			BufferUsage usage,
 			int sizeInBytes
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeVertexBuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeVertexBuffer(
 			IntPtr device,
 			IntPtr buffer
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetVertexBufferData(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetVertexBufferData(
 			IntPtr device,
 			IntPtr buffer,
 			int offsetInBytes,
@@ -634,10 +692,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int elementSizeInBytes,
 			int vertexStride,
 			SetDataOptions options
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetVertexBufferData(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetVertexBufferData(
 			IntPtr device,
 			IntPtr buffer,
 			int offsetInBytes,
@@ -645,214 +703,259 @@ namespace Microsoft.Xna.Framework.Graphics
 			int elementCount,
 			int elementSizeInBytes,
 			int vertexStride
-		);
+		) {}
 
 		#endregion
 
 		#region Index Buffers
 
 		/* IntPtr refers to an FNA3D_Buffer* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_GenIndexBuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_GenIndexBuffer(
 			IntPtr device,
 			byte dynamic,
 			BufferUsage usage,
 			int sizeInBytes
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeIndexBuffer(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeIndexBuffer(
 			IntPtr device,
 			IntPtr buffer
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetIndexBufferData(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetIndexBufferData(
 			IntPtr device,
 			IntPtr buffer,
 			int offsetInBytes,
 			IntPtr data,
 			int dataLength,
 			SetDataOptions options
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetIndexBufferData(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetIndexBufferData(
 			IntPtr device,
 			IntPtr buffer,
 			int offsetInBytes,
 			IntPtr data,
 			int dataLength
-		);
+		) {}
 
 		#endregion
 
 		#region Effects
 
 		/* IntPtr refers to an FNA3D_Effect* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_CreateEffect(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_CreateEffect(
 			IntPtr device,
 			byte[] effectCode,
 			int length,
 			out IntPtr effect,
 			out IntPtr effectData
-		);
+		)
+		{
+			effect = default;
+			effectData = default;
+		}
 
 		/* IntPtr refers to an FNA3D_Effect* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_CloneEffect(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_CloneEffect(
 			IntPtr device,
 			IntPtr cloneSource,
 			out IntPtr effect,
 			out IntPtr effectData
-		);
+		)
+		{
+			effect = default;
+			effectData = default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeEffect(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeEffect(
 			IntPtr device,
 			IntPtr effect
-		);
+		) {}
 
 		/* effect refers to a MOJOSHADER_effect*, technique to a MOJOSHADER_effectTechnique* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_SetEffectTechnique(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_SetEffectTechnique(
 			IntPtr device,
 			IntPtr effect,
 			IntPtr technique
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_ApplyEffect(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_ApplyEffect(
 			IntPtr device,
 			IntPtr effect,
 			uint pass,
 			IntPtr stateChanges /* MOJOSHADER_effectStateChanges* */
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_BeginPassRestore(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_BeginPassRestore(
 			IntPtr device,
 			IntPtr effect,
 			IntPtr stateChanges /* MOJOSHADER_effectStateChanges* */
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_EndPassRestore(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_EndPassRestore(
 			IntPtr device,
 			IntPtr effect
-		);
+		) {}
 
 		#endregion
 
 		#region Queries
 
 		/* IntPtr refers to an FNA3D_Query* */
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern IntPtr FNA3D_CreateQuery(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static IntPtr FNA3D_CreateQuery(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_AddDisposeQuery(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_AddDisposeQuery(
 			IntPtr device,
 			IntPtr query
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_QueryBegin(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_QueryBegin(
 			IntPtr device,
 			IntPtr query
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_QueryEnd(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_QueryEnd(
 			IntPtr device,
 			IntPtr query
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_QueryComplete(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_QueryComplete(
 			IntPtr device,
 			IntPtr query
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int FNA3D_QueryPixelCount(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static int FNA3D_QueryPixelCount(
 			IntPtr device,
 			IntPtr query
-		);
+		)
+		{
+			return default;
+		}
 
 		#endregion
 
 		#region Feature Queries
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsDXT1(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsDXT1(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsS3TC(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsS3TC(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsBC7(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsBC7(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsHardwareInstancing(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsHardwareInstancing(
 			IntPtr device
-		);
+		)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsNoOverwrite(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsNoOverwrite(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte FNA3D_SupportsSRGBRenderTargets(IntPtr device);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static byte FNA3D_SupportsSRGBRenderTargets(IntPtr device)
+		{
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_GetMaxTextureSlots(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_GetMaxTextureSlots(
 			IntPtr device,
 			out int textures,
 			out int vertexTextures
-		);
+		)
+		{
+			textures = default;
+			vertexTextures = default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern int FNA3D_GetMaxMultiSampleCount(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static int FNA3D_GetMaxMultiSampleCount(
 			IntPtr device,
 			SurfaceFormat format,
 			int preferredMultiSampleCount
-		);
+		)
+		{
+			return default;
+		}
 
 		#endregion
 
 		#region Debugging
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe void FNA3D_SetStringMarker(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		private static unsafe void FNA3D_SetStringMarker(
 			IntPtr device,
 			byte* text
-		);
+		) {}
 
 		public static unsafe void FNA3D_SetStringMarker(
 			IntPtr device,
 			string text
 		) {
-			byte* utf8Text = SDL2.SDL.Utf8EncodeHeap(text);
+			byte* utf8Text = Utf8StringMarshaller.ConvertToUnmanaged(text);
 			FNA3D_SetStringMarker(device, utf8Text);
-			Marshal.FreeHGlobal((IntPtr) utf8Text);
+			Utf8StringMarshaller.Free(utf8Text);
 		}
-		
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern unsafe void FNA3D_SetTextureName(
+
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		private static unsafe void FNA3D_SetTextureName(
 			IntPtr device,
 			IntPtr texture,
 			byte* text
-		);
+		) {}
 
 		public static unsafe void FNA3D_SetTextureName(
 			IntPtr device,
 			IntPtr texture,
-			string text 
+			string text
 		) {
-			byte* utf8Text = SDL2.SDL.Utf8EncodeHeap(text);
+			byte* utf8Text = Utf8StringMarshaller.ConvertToUnmanaged(text);
 			FNA3D_SetTextureName(device, texture, utf8Text);
-			Marshal.FreeHGlobal((IntPtr) utf8Text);
+			Utf8StringMarshaller.Free(utf8Text);
 		}
 
 		#endregion
@@ -875,8 +978,8 @@ namespace Microsoft.Xna.Framework.Graphics
 		[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 		private delegate int FNA3D_Image_EOFFunc(IntPtr context);
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern IntPtr FNA3D_Image_Load(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		private static IntPtr FNA3D_Image_Load(
 			FNA3D_Image_ReadFunc readFunc,
 			FNA3D_Image_SkipFunc skipFunc,
 			FNA3D_Image_EOFFunc eofFunc,
@@ -887,10 +990,16 @@ namespace Microsoft.Xna.Framework.Graphics
 			int forceW,
 			int forceH,
 			byte zoom
-		);
+		)
+		{
+			width = default;
+			height = default;
+			len = default;
+			return default;
+		}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		public static extern void FNA3D_Image_Free(IntPtr mem);
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		public static void FNA3D_Image_Free(IntPtr mem) {}
 
 		[ObjCRuntime.MonoPInvokeCallback(typeof(FNA3D_Image_ReadFunc))]
 		private static int INTERNAL_Read(
@@ -984,8 +1093,8 @@ namespace Microsoft.Xna.Framework.Graphics
 			int size
 		);
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern void FNA3D_Image_SavePNG(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		private static void FNA3D_Image_SavePNG(
 			FNA3D_Image_WriteFunc writeFunc,
 			IntPtr context,
 			int srcW,
@@ -993,10 +1102,10 @@ namespace Microsoft.Xna.Framework.Graphics
 			int dstW,
 			int dstH,
 			IntPtr data
-		);
+		) {}
 
-		[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
-		private static extern void FNA3D_Image_SaveJPG(
+		//[DllImport(nativeLibName, CallingConvention = CallingConvention.Cdecl)]
+		private static void FNA3D_Image_SaveJPG(
 			FNA3D_Image_WriteFunc writeFunc,
 			IntPtr context,
 			int srcW,
@@ -1005,7 +1114,7 @@ namespace Microsoft.Xna.Framework.Graphics
 			int dstH,
 			IntPtr data,
 			int quality
-		);
+		) {}
 
 		[ObjCRuntime.MonoPInvokeCallback(typeof(FNA3D_Image_WriteFunc))]
 		private static void INTERNAL_Write(

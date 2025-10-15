@@ -61,7 +61,7 @@ namespace Microsoft.Xna.Framework.Input.Touch
 			}
 		}
 
-		public static IntPtr WindowHandle
+		public static unsafe SDL_Window* WindowHandle
 		{
 			get;
 			set;

@@ -12,6 +12,8 @@ using System;
 using System.ComponentModel;
 
 using Microsoft.Xna.Framework.Input;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework
@@ -22,7 +24,7 @@ namespace Microsoft.Xna.Framework
 
 		[DefaultValue(false)]
 		public abstract bool AllowUserResizing
-		{ 
+		{
 			get;
 			set;
 		}
@@ -38,7 +40,7 @@ namespace Microsoft.Xna.Framework
 			internal set;
 		}
 
-		public abstract IntPtr Handle
+		public abstract unsafe SDL_Window* Handle
 		{
 			get;
 		}

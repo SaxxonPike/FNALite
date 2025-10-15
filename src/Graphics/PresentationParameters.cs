@@ -9,6 +9,8 @@
 
 #region Using Statements
 using System;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework.Graphics
@@ -62,7 +64,7 @@ namespace Microsoft.Xna.Framework.Graphics
 			}
 		}
 
-		public IntPtr DeviceWindowHandle
+		public unsafe SDL_Window* DeviceWindowHandle
 		{
 			get
 			{
@@ -156,12 +158,12 @@ namespace Microsoft.Xna.Framework.Graphics
 
 		#region Public Constructors
 
-		public PresentationParameters()
+		public unsafe PresentationParameters()
 		{
 			BackBufferFormat = SurfaceFormat.Color;
 			BackBufferWidth = GraphicsDeviceManager.DefaultBackBufferWidth;
 			BackBufferHeight = GraphicsDeviceManager.DefaultBackBufferHeight;
-			DeviceWindowHandle = IntPtr.Zero;
+			DeviceWindowHandle = null;
 			IsFullScreen = false; // FIXME: Is this the default?
 			DepthStencilFormat = DepthFormat.None;
 			MultiSampleCount = 0;
@@ -174,7 +176,7 @@ namespace Microsoft.Xna.Framework.Graphics
 
 		#region Public Methods
 
-		public PresentationParameters Clone()
+		public unsafe PresentationParameters Clone()
 		{
 			PresentationParameters clone = new PresentationParameters();
 			clone.BackBufferFormat = BackBufferFormat;

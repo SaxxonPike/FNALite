@@ -10,6 +10,8 @@
 #region Using Statements
 using System;
 using System.IO;
+using System.Runtime.InteropServices.Marshalling;
+
 #endregion
 
 namespace Microsoft.Xna.Framework.Media
@@ -82,18 +84,19 @@ namespace Microsoft.Xna.Framework.Media
 
 		#region Internal Variables
 
-		internal string handle;
+		internal unsafe string handle;
 
 		#endregion
 
 		#region Constructors, Destructor, Dispose()
 
-		internal Song(string fileName, string name = null)
+		internal unsafe Song(string fileName, string name = null)
 		{
 			if (!File.Exists(fileName))
 			{
 				throw new FileNotFoundException(fileName);
 			}
+
 			handle = fileName;
 			Name = name;
 			IsDisposed = false;
@@ -118,7 +121,7 @@ namespace Microsoft.Xna.Framework.Media
 
 		#region Public Comparison Methods/Operators
 
-		public bool Equals(Song song) 
+		public unsafe bool Equals(Song song)
 		{
 			return (((object) song) != null) && (handle == song.handle);
 		}

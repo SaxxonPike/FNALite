@@ -9,6 +9,8 @@
 
 #region Using Statements
 using System;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework.Input
@@ -20,13 +22,13 @@ namespace Microsoft.Xna.Framework.Input
 	{
 		#region Public Properties
 
-		public static IntPtr WindowHandle
+		public static unsafe SDL_Window* WindowHandle
 		{
 			get;
 			set;
 		}
 
-		public static bool IsRelativeMouseModeEXT
+		public static unsafe bool IsRelativeMouseModeEXT
 		{
 			get
 			{
@@ -64,7 +66,7 @@ namespace Microsoft.Xna.Framework.Input
 		/// presses for the provided window
 		/// </summary>
 		/// <returns>Current state of the mouse.</returns>
-		public static MouseState GetState()
+		public static unsafe MouseState GetState()
 		{
 			int x, y;
 			ButtonState left, middle, right, x1, x2;
@@ -101,7 +103,7 @@ namespace Microsoft.Xna.Framework.Input
 		/// </summary>
 		/// <param name="x">Relative horizontal position of the cursor.</param>
 		/// <param name="y">Relative vertical position of the cursor.</param>
-		public static void SetPosition(int x, int y)
+		public static unsafe void SetPosition(int x, int y)
 		{
 			// In relative mode, this function is meaningless
 			if (IsRelativeMouseModeEXT)

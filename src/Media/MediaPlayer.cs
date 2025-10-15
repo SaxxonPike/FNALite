@@ -68,7 +68,7 @@ namespace Microsoft.Xna.Framework.Media
 			}
 		}
 
-		public static MediaQueue Queue 
+		public static MediaQueue Queue
 		{
 			get;
 			private set;
@@ -326,7 +326,7 @@ namespace Microsoft.Xna.Framework.Media
 
 		#region Private Static Methods
 
-		private static void LoadSong(Song song)
+		private static unsafe void LoadSong(Song song)
 		{
 			/* Believe it or not, XNA duplicates the Song object
 			 * and then assigns a bunch of stuff to it at Play time.
@@ -372,7 +372,7 @@ namespace Microsoft.Xna.Framework.Media
 			FrameworkDispatcher.ActiveSongChanged = true;
 		}
 
-		private static void PlaySong(Song song)
+		private static unsafe void PlaySong(Song song)
 		{
 			if (!initialized)
 			{

@@ -8,18 +8,16 @@
 #endregion
 
 #region Using Statements
-using System;
-using System.IO;
-using System.Text;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 
-using SDL3;
+using System.Text;
+using System.Runtime.InteropServices;
 
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Input.Touch;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework
@@ -54,7 +52,7 @@ namespace Microsoft.Xna.Framework
 			// This is how we can weed out cases where fnalibs is missing
 			try
 			{
-				OSVersion = SDL.SDL_GetPlatform();
+				OSVersion = SDL_GetPlatform();
 			}
 			catch(DllNotFoundException)
 			{
@@ -80,7 +78,7 @@ namespace Microsoft.Xna.Framework
 			 * their WinMain. This was only added to prevent iOS from exploding.
 			 * -flibit
 			 */
-			SDL.SDL_SetMainReady();
+			SDL_SetMainReady();
 
 			/* Mount TitleLocation.Path */
 			string titleLocation = GetBaseDirectory();
@@ -92,8 +90,8 @@ namespace Microsoft.Xna.Framework
 			);
 			if (File.Exists(mappingsDB))
 			{
-				SDL.SDL_SetHint(
-					SDL.SDL_HINT_GAMECONTROLLERCONFIG_FILE,
+				SDL_SetHint(
+					SDL_HINT_GAMECONTROLLERCONFIG_FILE,
 					mappingsDB
 				);
 			}
@@ -101,22 +99,22 @@ namespace Microsoft.Xna.Framework
 			// Are you even surprised this is necessary?
 			if (Environment.GetEnvironmentVariable("FNA_NUKE_STEAM_INPUT") == "1")
 			{
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"SDL_GAMECONTROLLER_IGNORE_DEVICES",
 					"0x28DE/0x11FF",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT",
 					"",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
 
 				// This should be redundant, but who knows...
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD",
 					"0",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
 			}
 
@@ -126,48 +124,48 @@ namespace Microsoft.Xna.Framework
 			{
 				if (arg == "es3")
 				{
-					SDL.SDL_SetHintWithPriority(
+					SDL_SetHintWithPriority(
 						"FNA3D_OPENGL_FORCE_ES3",
 						"1",
-						SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+						SDL_HintPriority.SDL_HINT_OVERRIDE
 					);
 				}
 				else if (arg == "core")
 				{
-					SDL.SDL_SetHintWithPriority(
+					SDL_SetHintWithPriority(
 						"FNA3D_OPENGL_FORCE_CORE_PROFILE",
 						"1",
-						SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+						SDL_HintPriority.SDL_HINT_OVERRIDE
 					);
 				}
 				else if (arg == "compatibility")
 				{
-					SDL.SDL_SetHintWithPriority(
+					SDL_SetHintWithPriority(
 						"FNA3D_OPENGL_FORCE_COMPATIBILITY_PROFILE",
 						"1",
-						SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+						SDL_HintPriority.SDL_HINT_OVERRIDE
 					);
 				}
 			}
 			if (args.TryGetValue("angle", out arg) && arg == "1")
 			{
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"FNA3D_OPENGL_FORCE_ES3",
 					"1",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"SDL_OPENGL_ES_DRIVER",
 					"1",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
 			}
 			if (args.TryGetValue("forcemailboxvsync", out arg) && arg == "1")
 			{
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"FNA3D_VULKAN_FORCE_MAILBOX_VSYNC",
 					"1",
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
 			}
 
@@ -182,23 +180,23 @@ namespace Microsoft.Xna.Framework
 			 */
 			if (args.TryGetValue("audiodriver", out arg))
 			{
-				SDL.SDL_SetHintWithPriority(
+				SDL_SetHintWithPriority(
 					"SDL_AUDIO_DRIVER",
 					arg,
-					SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+					SDL_HintPriority.SDL_HINT_OVERRIDE
 				);
 			}
 
 			// This _should_ be the first real SDL call we make...
-			if (!SDL.SDL_Init(
-				SDL.SDL_InitFlags.SDL_INIT_VIDEO |
-				SDL.SDL_InitFlags.SDL_INIT_GAMEPAD
+			if (!SDL_Init(
+				SDL_InitFlags.SDL_INIT_VIDEO |
+				SDL_InitFlags.SDL_INIT_GAMEPAD
 			))
 			{
-				throw new Exception("SDL_Init failed: " + SDL.SDL_GetError());
+				throw new Exception("SDL_Init failed: " + SDL_GetError());
 			}
 
-			string videoDriver = SDL.SDL_GetCurrentVideoDriver();
+			string videoDriver = SDL_GetCurrentVideoDriver();
 
 			/* A number of platforms don't support global mouse, but
 			 * this really only matters on desktop where the game
@@ -223,57 +221,39 @@ namespace Microsoft.Xna.Framework
 			 */
 			if (OSVersion.Equals("Windows"))
 			{
-				SDL.SDL_SetHint(
-					SDL.SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,
+				SDL_SetHint(
+					SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,
 					"1"
 				);
 			}
 
 
 			// Set any hints to match XNA4 behavior...
-			string hint = SDL.SDL_GetHint(SDL.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS);
+			string hint = SDL_GetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS);
 			if (String.IsNullOrEmpty(hint))
 			{
-				SDL.SDL_SetHint(
-					SDL.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,
+				SDL_SetHint(
+					SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,
 					"1"
 				);
 			}
 
-			SDL.SDL_SetHint(
-				SDL.SDL_HINT_ORIENTATIONS,
+			SDL_SetHint(
+				SDL_HINT_ORIENTATIONS,
 				"LandscapeLeft LandscapeRight Portrait"
 			);
 
 			// We want to initialize the controllers ASAP!
-			SDL.SDL_Event[] evt = new SDL.SDL_Event[1];
-			SDL.SDL_PumpEvents();
-			while (SDL.SDL_PeepEvents(
-				evt,
+			SDL_Event evt;
+			SDL_PumpEvents();
+			while (SDL_PeepEvents(
+				&evt,
 				1,
-				SDL.SDL_EventAction.SDL_GETEVENT,
-				(uint) SDL.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED,
-				(uint) SDL.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED
+				SDL_EventAction.SDL_GETEVENT,
+				(uint) SDL_EventType.SDL_EVENT_GAMEPAD_ADDED,
+				(uint) SDL_EventType.SDL_EVENT_GAMEPAD_ADDED
 			) == 1) {
-				INTERNAL_AddInstance(evt[0].gdevice.which);
-			}
-
-			if (	OSVersion.Equals("Windows") &&
-				SDL.SDL_GetHint("FNA_WIN32_IGNORE_WM_PAINT") != "1" )
-			{
-				/* Windows has terrible event pumping and doesn't give us
-				 * WM_PAINT events correctly. So we get to do this!
-				 * -flibit
-				 */
-				IntPtr prevUserData;
-				SDL.SDL_GetEventFilter(
-					out prevEventFilter,
-					out prevUserData
-				);
-				SDL.SDL_SetEventFilter(
-					win32OnPaint,
-					prevUserData
-				);
+				INTERNAL_AddInstance(evt.gdevice.which);
 			}
 
 			return titleLocation;
@@ -281,11 +261,9 @@ namespace Microsoft.Xna.Framework
 
 		public static void ProgramExit(object sender, EventArgs e)
 		{
+			MIX_Quit();
 			// This _should_ be the last SDL call we make...
-			SDL.SDL_QuitSubSystem(
-				SDL.SDL_InitFlags.SDL_INIT_VIDEO |
-				SDL.SDL_InitFlags.SDL_INIT_GAMEPAD
-			);
+			SDL_Quit();
 		}
 
 		#endregion
@@ -294,7 +272,7 @@ namespace Microsoft.Xna.Framework
 
 		public static IntPtr Malloc(int size)
 		{
-			return SDL.SDL_malloc((UIntPtr) size);
+			return SDL_malloc((UIntPtr) size);
 		}
 
 		#endregion
@@ -303,7 +281,7 @@ namespace Microsoft.Xna.Framework
 
 		public static void SetEnv(string name, string value)
 		{
-			SDL.SDL_SetHintWithPriority(name, value, SDL.SDL_HintPriority.SDL_HINT_OVERRIDE);
+			SDL_SetHintWithPriority(name, value, SDL_HintPriority.SDL_HINT_OVERRIDE);
 		}
 
 		#endregion
@@ -313,15 +291,15 @@ namespace Microsoft.Xna.Framework
 		public static GameWindow CreateWindow()
 		{
 			// Set and initialize the SDL3 window
-			SDL.SDL_WindowFlags initFlags = (
-				SDL.SDL_WindowFlags.SDL_WINDOW_HIDDEN |
-				SDL.SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS |
-				SDL.SDL_WindowFlags.SDL_WINDOW_MOUSE_FOCUS
-			) | (SDL.SDL_WindowFlags) FNA3D.FNA3D_PrepareWindowAttributes();
+			SDL_WindowFlags initFlags = (
+				SDL_WindowFlags.SDL_WINDOW_HIDDEN |
+				SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS |
+				SDL_WindowFlags.SDL_WINDOW_MOUSE_FOCUS
+			) | (SDL_WindowFlags) FNA3D.FNA3D_PrepareWindowAttributes();
 
-			if ((initFlags & SDL.SDL_WindowFlags.SDL_WINDOW_VULKAN) == SDL.SDL_WindowFlags.SDL_WINDOW_VULKAN)
+			if ((initFlags & SDL_WindowFlags.SDL_WINDOW_VULKAN) == SDL_WindowFlags.SDL_WINDOW_VULKAN)
 			{
-				string cachePath = SDL.SDL_GetHint(
+				string cachePath = SDL_GetHint(
 					"FNA3D_VULKAN_PIPELINE_CACHE_FILE_NAME"
 				);
 				if (cachePath == null) // Empty is a valid value
@@ -340,7 +318,7 @@ namespace Microsoft.Xna.Framework
 							AppDomain.CurrentDomain.FriendlyName
 						).Replace(".vshost", "");
 						cachePath = Path.Combine(
-							SDL.SDL_GetPrefPath(null, "FNA3D"),
+							SDL_GetPrefPath(null, "FNA3D"),
 							exeName + "_Vulkan_PipelineCache.blob"
 						);
 #endif
@@ -356,7 +334,7 @@ namespace Microsoft.Xna.Framework
 						 */
 						cachePath = string.Empty;
 					}
-					SDL.SDL_SetHint(
+					SDL_SetHint(
 						"FNA3D_VULKAN_PIPELINE_CACHE_FILE_NAME",
 						cachePath
 					);
@@ -365,30 +343,30 @@ namespace Microsoft.Xna.Framework
 
 			if (Environment.GetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI") == "1")
 			{
-				initFlags |= SDL.SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY;
+				initFlags |= SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY;
 			}
 
 			string title = MonoGame.Utilities.AssemblyHelper.GetDefaultWindowTitle();
-			IntPtr window = SDL.SDL_CreateWindow(
+			SDL_Window* window = SDL_CreateWindow(
 				title,
 				GraphicsDeviceManager.DefaultBackBufferWidth,
 				GraphicsDeviceManager.DefaultBackBufferHeight,
 				initFlags
 			);
-			if (window == IntPtr.Zero)
+			if (window == null)
 			{
 				/* If this happens, the GL attributes were
 				 * rejected by the platform. This is EXTREMELY
 				 * rare (unless you're on Android, of course).
 				 */
 				throw new NoSuitableGraphicsDeviceException(
-					SDL.SDL_GetError()
+					SDL_GetError()
 				);
 			}
 			INTERNAL_SetIcon(window, title);
 
 			// Disable the screensaver.
-			SDL.SDL_DisableScreenSaver();
+			SDL_DisableScreenSaver();
 
 			// We hide the mouse cursor by default.
 			OnIsMouseVisibleChanged(false);
@@ -397,8 +375,8 @@ namespace Microsoft.Xna.Framework
 			 * This is our way to communicate that it failed...
 			 * -flibit
 			 */
-			initFlags = (SDL.SDL_WindowFlags) SDL.SDL_GetWindowFlags(window);
-			if ((initFlags & SDL.SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY) == 0)
+			initFlags = (SDL_WindowFlags) SDL_GetWindowFlags(window);
+			if ((initFlags & SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY) == 0)
 			{
 				Environment.SetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI", "0");
 			}
@@ -406,7 +384,7 @@ namespace Microsoft.Xna.Framework
 			return new FNAWindow(
 				window,
 				@"\\.\DISPLAY" + (
-					SDL.SDL_GetDisplayForWindow(window)
+					SDL_GetDisplayForWindow(window)
 				).ToString()
 			);
 		}
@@ -418,32 +396,32 @@ namespace Microsoft.Xna.Framework
 			 * so set this hint right before we destroy everything.
 			 * -flibit
 			 */
-			SDL.SDL_SetHintWithPriority(
-				SDL.SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,
+			SDL_SetHintWithPriority(
+				SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,
 				"0",
-				SDL.SDL_HintPriority.SDL_HINT_OVERRIDE
+				SDL_HintPriority.SDL_HINT_OVERRIDE
 			);
 
 			if (Mouse.WindowHandle == window.Handle)
 			{
-				Mouse.WindowHandle = IntPtr.Zero;
+				Mouse.WindowHandle = null;
 			}
 
 			if (TouchPanel.WindowHandle == window.Handle)
 			{
-				TouchPanel.WindowHandle = IntPtr.Zero;
+				TouchPanel.WindowHandle = null;
 			}
 
 			if (TextInputEXT.WindowHandle == window.Handle)
 			{
-				TextInputEXT.WindowHandle = IntPtr.Zero;
+				TextInputEXT.WindowHandle = null;
 			}
 
-			SDL.SDL_DestroyWindow(window.Handle);
+			SDL_DestroyWindow(window.Handle);
 		}
 
 		public static void ApplyWindowChanges(
-			IntPtr window,
+			SDL_Window* window,
 			int clientWidth,
 			int clientHeight,
 			bool wantsFullscreen,
@@ -462,25 +440,25 @@ namespace Microsoft.Xna.Framework
 			if (!wantsFullscreen)
 			{
 				bool resize = false;
-				if ((SDL.SDL_GetWindowFlags(window) & SDL.SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0)
+				if ((SDL_GetWindowFlags(window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0)
 				{
-					SDL.SDL_SetWindowFullscreen(window, false);
+					SDL_SetWindowFullscreen(window, false);
 					resize = true;
 				}
 				else
 				{
 					int w, h;
-					SDL.SDL_GetWindowSize(
+					SDL_GetWindowSize(
 						window,
-						out w,
-						out h
+						&w,
+						&h
 					);
 					resize = (clientWidth != w || clientHeight != h);
 				}
 				if (resize)
 				{
-					SDL.SDL_RestoreWindow(window);
-					SDL.SDL_SetWindowSize(window, clientWidth, clientHeight);
+					SDL_RestoreWindow(window);
+					SDL_SetWindowSize(window, clientWidth, clientHeight);
 					center = true;
 				}
 			}
@@ -499,7 +477,7 @@ namespace Microsoft.Xna.Framework
 			// Just to be sure, become a window first before changing displays
 			if (resultDeviceName != screenDeviceName)
 			{
-				SDL.SDL_SetWindowFullscreen(window, false);
+				SDL_SetWindowFullscreen(window, false);
 				resultDeviceName = screenDeviceName;
 				center = true;
 			}
@@ -507,9 +485,8 @@ namespace Microsoft.Xna.Framework
 			// Window always gets centered on changes, per XNA behavior
 			if (center)
 			{
-				// FIXME CSHARP: SDL_WINDOWPOS_CENTERED_DISPLAY
-				int pos = (int) (0x2FFF0000 | displayIds[displayIndex]);
-				SDL.SDL_SetWindowPosition(
+				int pos = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIds[displayIndex]);
+				SDL_SetWindowPosition(
 					window,
 					pos,
 					pos
@@ -519,19 +496,19 @@ namespace Microsoft.Xna.Framework
 			// Set fullscreen after we've done all the ugly stuff.
 			if (wantsFullscreen)
 			{
-				if ((SDL.SDL_GetWindowFlags(window) & SDL.SDL_WindowFlags.SDL_WINDOW_HIDDEN) != 0)
+				if ((SDL_GetWindowFlags(window) & SDL_WindowFlags.SDL_WINDOW_HIDDEN) != 0)
 				{
 					/* If we're still hidden, we can't actually go fullscreen yet.
 					 * But, we can at least set the hidden window size to match
 					 * what the window/drawable sizes will eventually be later.
 					 * -flibit
 					 */
-					SDL.SDL_DisplayMode* mode = (SDL.SDL_DisplayMode*) SDL.SDL_GetCurrentDisplayMode(
-						SDL.SDL_GetDisplayForWindow(window)
+					SDL_DisplayMode* mode = (SDL_DisplayMode*) SDL_GetCurrentDisplayMode(
+						SDL_GetDisplayForWindow(window)
 					);
-					SDL.SDL_SetWindowSize(window, mode->w, mode->h);
+					SDL_SetWindowSize(window, mode->w, mode->h);
 				}
-				SDL.SDL_SetWindowFullscreen(
+				SDL_SetWindowFullscreen(
 					window,
 					true
 				);
@@ -546,10 +523,10 @@ namespace Microsoft.Xna.Framework
 			}
 		}
 
-		public static void ScaleForWindow(IntPtr window, bool invert, ref int w, ref int h)
+		public static void ScaleForWindow(SDL_Window* window, bool invert, ref int w, ref int h)
 		{
 			int ww, wh, dw, dh;
-			SDL.SDL_GetWindowSize(window, out ww, out wh);
+			SDL_GetWindowSize(window, &ww, &wh);
 			FNA3D.FNA3D_GetDrawableSize(window, out dw, out dh);
 			if (	ww != 0 &&
 				wh != 0 &&
@@ -570,14 +547,14 @@ namespace Microsoft.Xna.Framework
 			}
 		}
 
-		public static Rectangle GetWindowBounds(IntPtr window)
+		public static Rectangle GetWindowBounds(SDL_Window* window)
 		{
-			Rectangle result;
-			if ((SDL.SDL_GetWindowFlags(window) & SDL.SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0)
+			Rectangle result = default;
+			if ((SDL_GetWindowFlags(window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0)
 			{
 				/* It's easier/safer to just use the display mode here */
-				SDL.SDL_DisplayMode* mode = (SDL.SDL_DisplayMode*) SDL.SDL_GetCurrentDisplayMode(
-					SDL.SDL_GetDisplayForWindow(window)
+				SDL_DisplayMode* mode = (SDL_DisplayMode*) SDL_GetCurrentDisplayMode(
+					SDL_GetDisplayForWindow(window)
 				);
 				result.X = 0;
 				result.Y = 0;
@@ -586,60 +563,62 @@ namespace Microsoft.Xna.Framework
 			}
 			else
 			{
-				SDL.SDL_GetWindowPosition(
+				int x, y, w, h;
+				SDL_GetWindowPosition(
 					window,
-					out result.X,
-					out result.Y
+					&x,
+					&y
 				);
-				SDL.SDL_GetWindowSize(
+				SDL_GetWindowSize(
 					window,
-					out result.Width,
-					out result.Height
+					&w,
+					&h
 				);
+				return new Rectangle(x, y, w, h);
 			}
 			return result;
 		}
 
-		public static bool GetWindowResizable(IntPtr window)
+		public static bool GetWindowResizable(SDL_Window* window)
 		{
-			return ((SDL.SDL_GetWindowFlags(window) & SDL.SDL_WindowFlags.SDL_WINDOW_RESIZABLE) != 0);
+			return ((SDL_GetWindowFlags(window) & SDL_WindowFlags.SDL_WINDOW_RESIZABLE) != 0);
 		}
 
-		public static void SetWindowResizable(IntPtr window, bool resizable)
+		public static void SetWindowResizable(SDL_Window* window, bool resizable)
 		{
-			SDL.SDL_SetWindowResizable(
+			SDL_SetWindowResizable(
 				window,
 				resizable
 			);
 		}
 
-		public static bool GetWindowBorderless(IntPtr window)
+		public static bool GetWindowBorderless(SDL_Window* window)
 		{
-			return ((SDL.SDL_GetWindowFlags(window) & SDL.SDL_WindowFlags.SDL_WINDOW_BORDERLESS) != 0);
+			return ((SDL_GetWindowFlags(window) & SDL_WindowFlags.SDL_WINDOW_BORDERLESS) != 0);
 		}
 
-		public static void SetWindowBorderless(IntPtr window, bool borderless)
+		public static void SetWindowBorderless(SDL_Window* window, bool borderless)
 		{
-			SDL.SDL_SetWindowBordered(
+			SDL_SetWindowBordered(
 				window,
 				!borderless
 			);
 		}
 
-		public static void SetWindowTitle(IntPtr window, string title)
+		public static void SetWindowTitle(SDL_Window* window, string title)
 		{
-			SDL.SDL_SetWindowTitle(
+			SDL_SetWindowTitle(
 				window,
 				title
 			);
 		}
 
-		public static bool IsScreenKeyboardShown(IntPtr window)
+		public static bool IsScreenKeyboardShown(SDL_Window* window)
 		{
-			return SDL.SDL_ScreenKeyboardShown(window);
+			return SDL_ScreenKeyboardShown(window);
 		}
 
-		private static void INTERNAL_SetIcon(IntPtr window, string title)
+		private static void INTERNAL_SetIcon(SDL_Window* window, string title)
 		{
 			string fileIn = String.Empty;
 			try
@@ -648,7 +627,8 @@ namespace Microsoft.Xna.Framework
 				if (!String.IsNullOrEmpty(fileIn))
 				{
 					int w, h, len;
-					IntPtr pixels, icon;
+					SDL_Surface* icon;
+					IntPtr pixels;
 					using (Stream stream = TitleContainer.OpenStream(fileIn))
 					{
 						pixels = FNA3D.ReadImageStream(
@@ -657,16 +637,16 @@ namespace Microsoft.Xna.Framework
 							out h,
 							out len
 						);
-						icon = SDL.SDL_CreateSurfaceFrom(
+						icon = SDL_CreateSurfaceFrom(
 							w,
 							h,
-							SDL.SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888,
+							SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888,
 							pixels,
 							w * 4
 						);
 					}
-					SDL.SDL_SetWindowIcon(window, icon);
-					SDL.SDL_DestroySurface(icon);
+					SDL_SetWindowIcon(window, icon);
+					SDL_DestroySurface(icon);
 					FNA3D.FNA3D_Image_Free(pixels);
 					return;
 				}
@@ -679,9 +659,9 @@ namespace Microsoft.Xna.Framework
 			fileIn = INTERNAL_GetIconName(title + ".bmp");
 			if (!String.IsNullOrEmpty(fileIn))
 			{
-				IntPtr icon = SDL.SDL_LoadBMP(fileIn);
-				SDL.SDL_SetWindowIcon(window, icon);
-				SDL.SDL_DestroySurface(icon);
+				SDL_Surface* icon = SDL_LoadBMP(fileIn);
+				SDL_SetWindowIcon(window, icon);
+				SDL_DestroySurface(icon);
 			}
 		}
 
@@ -738,33 +718,33 @@ namespace Microsoft.Xna.Framework
 			return stripChars;
 		}
 
-		public static void SetTextInputRectangle(IntPtr window, Rectangle rectangle)
+		public static void SetTextInputRectangle(SDL_Window* window, Rectangle rectangle)
 		{
-			SDL.SDL_Rect rect = new SDL.SDL_Rect();
+			SDL_Rect rect = new SDL_Rect();
 			rect.x = rectangle.X;
 			rect.y = rectangle.Y;
 			rect.w = rectangle.Width;
 			rect.h = rectangle.Height;
 			// FIXME SDL3: Do we need a cursor here?
-			SDL.SDL_SetTextInputArea(window, ref rect, 0);
+			SDL_SetTextInputArea(window, &rect, 0);
 		}
 
 		#endregion
 
 		#region Display Methods
 
-		private static DisplayOrientation INTERNAL_ConvertOrientation(SDL.SDL_DisplayOrientation orientation)
+		private static DisplayOrientation INTERNAL_ConvertOrientation(SDL_DisplayOrientation orientation)
 		{
 			switch (orientation)
 			{
-				case SDL.SDL_DisplayOrientation.SDL_ORIENTATION_LANDSCAPE:
+				case SDL_DisplayOrientation.SDL_ORIENTATION_LANDSCAPE:
 					return DisplayOrientation.LandscapeLeft;
 
-				case SDL.SDL_DisplayOrientation.SDL_ORIENTATION_LANDSCAPE_FLIPPED:
+				case SDL_DisplayOrientation.SDL_ORIENTATION_LANDSCAPE_FLIPPED:
 					return DisplayOrientation.LandscapeRight;
 
-				case SDL.SDL_DisplayOrientation.SDL_ORIENTATION_PORTRAIT:
-				case SDL.SDL_DisplayOrientation.SDL_ORIENTATION_PORTRAIT_FLIPPED:
+				case SDL_DisplayOrientation.SDL_ORIENTATION_PORTRAIT:
+				case SDL_DisplayOrientation.SDL_ORIENTATION_PORTRAIT_FLIPPED:
 					return DisplayOrientation.Portrait;
 
 				default:
@@ -817,7 +797,7 @@ namespace Microsoft.Xna.Framework
 
 		public static GraphicsAdapter RegisterGame(Game game)
 		{
-			SDL.SDL_ShowWindow(game.Window.Handle);
+			SDL_ShowWindow(game.Window.Handle);
 
 			// Store this for internal event filter work
 			activeGames.Add(game);
@@ -836,12 +816,12 @@ namespace Microsoft.Xna.Framework
 			bool[] textInputControlDown,
 			ref bool textInputSuppress
 		) {
-			SDL.SDL_Event evt;
+			SDL_Event evt;
 			char* charsBuffer = stackalloc char[32]; // SDL_TEXTINPUTEVENT_TEXT_SIZE
-			while (SDL.SDL_PollEvent(out evt))
+			while (SDL_PollEvent(&evt))
 			{
 				// Keyboard
-				if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_KEY_DOWN)
+				if (evt.type == (uint) SDL_EventType.SDL_EVENT_KEY_DOWN)
 				{
 					Keys key = ToXNAKey(ref evt.key.key, ref evt.key.scancode);
 					if (!Keyboard.keys.Contains(key))
@@ -875,7 +855,7 @@ namespace Microsoft.Xna.Framework
 						}
 					}
 				}
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_KEY_UP)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_KEY_UP)
 				{
 					Keys key = ToXNAKey(ref evt.key.key, ref evt.key.scancode);
 					if (Keyboard.keys.Remove(key))
@@ -895,11 +875,11 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Mouse Input
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN)
 				{
 					Mouse.INTERNAL_onClicked(evt.button.button - 1);
 				}
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_MOUSE_WHEEL)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_MOUSE_WHEEL)
 				{
 					// FIXME SDL3: Should this be rounded?
 					// 120 units per notch. Because reasons.
@@ -907,7 +887,7 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Touch Input
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_FINGER_DOWN)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_FINGER_DOWN)
 				{
 					// Windows only notices a touch screen once it's touched
 					TouchPanel.TouchDeviceExists = true;
@@ -921,7 +901,7 @@ namespace Microsoft.Xna.Framework
 						0
 					);
 				}
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_FINGER_MOTION)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_FINGER_MOTION)
 				{
 					TouchPanel.INTERNAL_onTouchEvent(
 						(int) evt.tfinger.fingerID,
@@ -932,7 +912,7 @@ namespace Microsoft.Xna.Framework
 						evt.tfinger.dy
 					);
 				}
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_FINGER_UP || evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_FINGER_CANCELED)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_FINGER_UP || evt.type == (uint) SDL_EventType.SDL_EVENT_FINGER_CANCELED)
 				{
 					TouchPanel.INTERNAL_onTouchEvent(
 						(int) evt.tfinger.fingerID,
@@ -945,40 +925,40 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Various Window Events...
-				else if (evt.type >= (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_FIRST && evt.type <= (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_LAST)
+				else if (evt.type >= (uint) SDL_EventType.SDL_EVENT_WINDOW_FIRST && evt.type <= (uint) SDL_EventType.SDL_EVENT_WINDOW_LAST)
 				{
 					// Window Focus
-					if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_GAINED)
+					if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_FOCUS_GAINED)
 					{
 						game.IsActive = true;
 
-						if (SDL.SDL_GetCurrentVideoDriver() == "x11")
+						if (SDL_GetCurrentVideoDriver() == "x11")
 						{
 							// If we alt-tab away, we lose the 'fullscreen desktop' flag on some WMs
-							SDL.SDL_SetWindowFullscreen(
+							SDL_SetWindowFullscreen(
 								game.Window.Handle,
 								game.GraphicsDevice.PresentationParameters.IsFullScreen
 							);
 						}
 
 						// Disable the screensaver when we're back.
-						SDL.SDL_DisableScreenSaver();
+						SDL_DisableScreenSaver();
 					}
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST)
 					{
 						game.IsActive = false;
 
-						if (SDL.SDL_GetCurrentVideoDriver() == "x11")
+						if (SDL_GetCurrentVideoDriver() == "x11")
 						{
-							SDL.SDL_SetWindowFullscreen(game.Window.Handle, false);
+							SDL_SetWindowFullscreen(game.Window.Handle, false);
 						}
 
 						// Give the screensaver back, we're not that important now.
-						SDL.SDL_EnableScreenSaver();
+						SDL_EnableScreenSaver();
 					}
 
 					// Window Resize
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 					{
 						/* This is called on both API and WM resizes.
 						 * We have to use WindowBounds instead of data1/2,
@@ -988,28 +968,28 @@ namespace Microsoft.Xna.Framework
 						Mouse.INTERNAL_WindowWidth = b.Width;
 						Mouse.INTERNAL_WindowHeight = b.Height;
 					}
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_RESIZED)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_RESIZED)
 					{
 						/* This should be called on user resize only, NOT ApplyChanges!
 						 * Sadly some window managers are idiots and fire events anyway.
 						 * Also ignore any other "resizes" (alt-tab, fullscreen, etc.)
 						 * -flibit
 						 */
-						SDL.SDL_WindowFlags flags = SDL.SDL_GetWindowFlags(game.Window.Handle);
-						if (	(flags & SDL.SDL_WindowFlags.SDL_WINDOW_RESIZABLE) != 0 &&
-							(flags & (SDL.SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS | SDL.SDL_WindowFlags.SDL_WINDOW_MOUSE_FOCUS)) != 0	)
+						SDL_WindowFlags flags = SDL_GetWindowFlags(game.Window.Handle);
+						if (	(flags & SDL_WindowFlags.SDL_WINDOW_RESIZABLE) != 0 &&
+							(flags & (SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS | SDL_WindowFlags.SDL_WINDOW_MOUSE_FOCUS)) != 0	)
 						{
 							((FNAWindow) game.Window).INTERNAL_ClientSizeChanged();
 						}
 					}
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_EXPOSED)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_EXPOSED)
 					{
 						// This is typically called when the window is made bigger
 						game.RedrawWindow();
 					}
 
 					// Window Move
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_MOVED)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_MOVED)
 					{
 						/* Apparently if you move the window to a new
 						 * display, a GraphicsDevice Reset occurs.
@@ -1028,17 +1008,17 @@ namespace Microsoft.Xna.Framework
 					}
 
 					// Mouse Focus
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_ENTER)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_MOUSE_ENTER)
 					{
-						SDL.SDL_DisableScreenSaver();
+						SDL_DisableScreenSaver();
 					}
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_LEAVE)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_MOUSE_LEAVE)
 					{
-						SDL.SDL_EnableScreenSaver();
+						SDL_EnableScreenSaver();
 					}
 
 					// Full screen
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_ENTER_FULLSCREEN)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_ENTER_FULLSCREEN)
 					{
 						Object manager = game.Services.GetService(typeof(IGraphicsDeviceManager));
 						if (manager != null && manager is GraphicsDeviceManager)
@@ -1046,7 +1026,7 @@ namespace Microsoft.Xna.Framework
 							((GraphicsDeviceManager) manager).IsFullScreen = true;
 						}
 					}
-					else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN)
+					else if (evt.type == (uint) SDL_EventType.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN)
 					{
 						Object manager = game.Services.GetService(typeof(IGraphicsDeviceManager));
 						if (manager != null && manager is GraphicsDeviceManager)
@@ -1057,19 +1037,19 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Display Events
-				else if (evt.type >= (uint) SDL.SDL_EventType.SDL_EVENT_DISPLAY_FIRST && evt.type <= (uint) SDL.SDL_EventType.SDL_EVENT_DISPLAY_LAST)
+				else if (evt.type >= (uint) SDL_EventType.SDL_EVENT_DISPLAY_FIRST && evt.type <= (uint) SDL_EventType.SDL_EVENT_DISPLAY_LAST)
 				{
 					GraphicsAdapter.AdaptersChanged();
 
 					currentAdapter = FetchDisplayAdapter(game.Window.Handle);
 
 					// Orientation Change
-					if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_DISPLAY_ORIENTATION)
+					if (evt.type == (uint) SDL_EventType.SDL_EVENT_DISPLAY_ORIENTATION)
 					{
 						if (SupportsOrientationChanges())
 						{
 							DisplayOrientation orientation = INTERNAL_ConvertOrientation(
-								(SDL.SDL_DisplayOrientation) evt.display.data1
+								(SDL_DisplayOrientation) evt.display.data1
 							);
 
 							INTERNAL_HandleOrientationChange(
@@ -1090,17 +1070,17 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Controller device management
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_GAMEPAD_ADDED)
 				{
 					INTERNAL_AddInstance(evt.gdevice.which);
 				}
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED)
 				{
 					INTERNAL_RemoveInstance(evt.gdevice.which);
 				}
 
 				// Text Input
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_TEXT_INPUT && !textInputSuppress)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_TEXT_INPUT && !textInputSuppress)
 				{
 					// Based on the SDL2# LPUtf8StrMarshaler
 					int bytes = MeasureStringLength(evt.text.text);
@@ -1124,7 +1104,7 @@ namespace Microsoft.Xna.Framework
 					}
 				}
 
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_TEXT_EDITING)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_TEXT_EDITING)
 				{
 					int bytes = MeasureStringLength(evt.edit.text);
 					if (bytes > 0)
@@ -1145,7 +1125,7 @@ namespace Microsoft.Xna.Framework
 				}
 
 				// Quit
-				else if (evt.type == (uint) SDL.SDL_EventType.SDL_EVENT_QUIT)
+				else if (evt.type == (uint) SDL_EventType.SDL_EVENT_QUIT)
 				{
 					game.RunApplication = false;
 					break;
@@ -1162,12 +1142,12 @@ namespace Microsoft.Xna.Framework
 
 		public static bool NeedsPlatformMainLoop()
 		{
-			return SDL.SDL_GetPlatform().Equals("Emscripten");
+			return SDL_GetPlatform().Equals("Emscripten");
 		}
 
 		public static void RunPlatformMainLoop(Game game)
 		{
-			if (SDL.SDL_GetPlatform().Equals("Emscripten"))
+			if (SDL_GetPlatform().Equals("Emscripten"))
 			{
 				emscriptenGame = game;
 				emscripten_set_main_loop(
@@ -1186,43 +1166,13 @@ namespace Microsoft.Xna.Framework
 
 		#endregion
 
-		#region Emscripten Main Loop
-
-		private static Game emscriptenGame;
-		private delegate void em_callback_func();
-
-		[DllImport("__Native", CallingConvention = CallingConvention.Cdecl)]
-		private static extern void emscripten_set_main_loop(
-			em_callback_func func,
-			int fps,
-			int simulate_infinite_loop
-		);
-
-		[DllImport("__Native", CallingConvention = CallingConvention.Cdecl)]
-		private static extern void emscripten_cancel_main_loop();
-
-		[ObjCRuntime.MonoPInvokeCallback(typeof(em_callback_func))]
-		private static void RunEmscriptenMainLoop()
-		{
-			emscriptenGame.RunOneFrame();
-
-			// FIXME: Is this even needed...?
-			if (!emscriptenGame.RunApplication)
-			{
-				emscriptenGame.Exit();
-				emscripten_cancel_main_loop();
-			}
-		}
-
-		#endregion
-
 		#region Graphics Methods
 
 		// FIXME SDL3: This is really sloppy -flibit
-		private static uint[] displayIds;
-		private static GraphicsAdapter FetchDisplayAdapter(IntPtr window, bool retry = true)
+		private static SDL_DisplayID[] displayIds;
+		private static GraphicsAdapter FetchDisplayAdapter(SDL_Window* window, bool retry = true)
 		{
-			uint displayId = SDL.SDL_GetDisplayForWindow(window);
+			SDL_DisplayID displayId = SDL_GetDisplayForWindow(window);
 
 			int index = -1;
 			for (int i = 0; i < displayIds.Length; i += 1)
@@ -1251,14 +1201,14 @@ namespace Microsoft.Xna.Framework
 		public static GraphicsAdapter[] GetGraphicsAdapters()
 		{
 			int numDisplays;
-			uint* displays = (uint*) SDL.SDL_GetDisplays(out numDisplays);
+			SDL_DisplayID* displays = SDL_GetDisplays(&numDisplays);
 			GraphicsAdapter[] adapters = new GraphicsAdapter[numDisplays];
-			displayIds = new uint[numDisplays];
+			displayIds = new SDL_DisplayID[numDisplays];
 			for (int i = 0; i < adapters.Length; i += 1)
 			{
 				List<DisplayMode> modes = new List<DisplayMode>();
 				int numModes;
-				SDL.SDL_DisplayMode** displayModes = (SDL.SDL_DisplayMode**) SDL.SDL_GetFullscreenDisplayModes(displays[i], out numModes);
+				SDL_DisplayMode** displayModes = SDL_GetFullscreenDisplayModes(displays[i], &numModes);
 				for (int j = numModes - 1; j >= 0; j -= 1)
 				{
 					// Check for dupes caused by varying refresh rates.
@@ -1281,21 +1231,21 @@ namespace Microsoft.Xna.Framework
 						);
 					}
 				}
-				SDL.SDL_free((IntPtr) displayModes);
+				SDL_free((IntPtr) displayModes);
 				adapters[i] = new GraphicsAdapter(
 					new DisplayModeCollection(modes),
 					@"\\.\DISPLAY" + (i + 1).ToString(),
-					SDL.SDL_GetDisplayName(displays[i])
+					SDL_GetDisplayName(displays[i])
 				);
 				displayIds[i] = displays[i];
 			}
-			SDL.SDL_free((IntPtr) displays);
+			SDL_free((IntPtr) displays);
 			return adapters;
 		}
 
 		public static DisplayMode GetCurrentDisplayMode(int adapterIndex)
 		{
-			SDL.SDL_DisplayMode *mode = (SDL.SDL_DisplayMode*) SDL.SDL_GetCurrentDisplayMode(displayIds[adapterIndex]);
+			SDL_DisplayMode *mode = (SDL_DisplayMode*) SDL_GetCurrentDisplayMode(displayIds[adapterIndex]);
 
 			// FIXME: iOS needs to factor in the DPI!
 
@@ -1311,7 +1261,7 @@ namespace Microsoft.Xna.Framework
 		#region Mouse Methods
 
 		public static void GetMouseState(
-			IntPtr window,
+			SDL_Window* window,
 			out int x,
 			out int y,
 			out ButtonState left,
@@ -1320,66 +1270,66 @@ namespace Microsoft.Xna.Framework
 			out ButtonState x1,
 			out ButtonState x2
 		) {
-			SDL.SDL_MouseButtonFlags flags;
+			SDL_MouseButtonFlags flags;
 			float fx, fy;
 			if (GetRelativeMouseMode(window))
 			{
-				flags = SDL.SDL_GetRelativeMouseState(out fx, out fy);
+				flags = SDL_GetRelativeMouseState(&fx, &fy);
 			}
 			else if (SupportsGlobalMouse)
 			{
-				flags = SDL.SDL_GetGlobalMouseState(out fx, out fy);
+				flags = SDL_GetGlobalMouseState(&fx, &fy);
 				int wx = 0, wy = 0;
-				SDL.SDL_GetWindowPosition(window, out wx, out wy);
+				SDL_GetWindowPosition(window, &wx, &wy);
 				fx -= wx;
 				fy -= wy;
 			}
 			else
 			{
 				/* This is inaccurate, but what can you do... */
-				flags = SDL.SDL_GetMouseState(out fx, out fy);
+				flags = SDL_GetMouseState(&fx, &fy);
 			}
 			// FIXME SDL3: Should this be rounded?
 			x = (int) fx;
 			y = (int) fy;
-			left =		(ButtonState) (flags & SDL.SDL_MouseButtonFlags.SDL_BUTTON_LMASK);
-			middle =	(ButtonState) ((uint) (flags & SDL.SDL_MouseButtonFlags.SDL_BUTTON_MMASK) >> 1);
-			right =		(ButtonState) ((uint) (flags & SDL.SDL_MouseButtonFlags.SDL_BUTTON_RMASK) >> 2);
-			x1 =		(ButtonState) ((uint) (flags & SDL.SDL_MouseButtonFlags.SDL_BUTTON_X1MASK) >> 3);
-			x2 =		(ButtonState) ((uint) (flags & SDL.SDL_MouseButtonFlags.SDL_BUTTON_X2MASK) >> 4);
+			left =		(ButtonState) (flags & SDL_MouseButtonFlags.SDL_BUTTON_LMASK);
+			middle =	(ButtonState) ((uint) (flags & SDL_MouseButtonFlags.SDL_BUTTON_MMASK) >> 1);
+			right =		(ButtonState) ((uint) (flags & SDL_MouseButtonFlags.SDL_BUTTON_RMASK) >> 2);
+			x1 =		(ButtonState) ((uint) (flags & SDL_MouseButtonFlags.SDL_BUTTON_X1MASK) >> 3);
+			x2 =		(ButtonState) ((uint) (flags & SDL_MouseButtonFlags.SDL_BUTTON_X2MASK) >> 4);
 		}
 
-		public static void WarpMouseInWindow(IntPtr window, int x, int y)
+		public static void WarpMouseInWindow(SDL_Window* window, int x, int y)
 		{
 			// Implicit conversion to float
-			SDL.SDL_WarpMouseInWindow(window, x, y);
+			SDL_WarpMouseInWindow(window, x, y);
 		}
 
 		public static void OnIsMouseVisibleChanged(bool visible)
 		{
 			if (visible)
 			{
-				SDL.SDL_ShowCursor();
+				SDL_ShowCursor();
 			}
 			else
 			{
-				SDL.SDL_HideCursor();
+				SDL_HideCursor();
 			}
 		}
 
-		public static bool GetRelativeMouseMode(IntPtr window)
+		public static bool GetRelativeMouseMode(SDL_Window* window)
 		{
-			return SDL.SDL_GetWindowRelativeMouseMode(window);
+			return SDL_GetWindowRelativeMouseMode(window);
 		}
 
-		public static void SetRelativeMouseMode(IntPtr window, bool enable)
+		public static void SetRelativeMouseMode(SDL_Window* window, bool enable)
 		{
-			SDL.SDL_SetWindowRelativeMouseMode(window, enable);
+			SDL_SetWindowRelativeMouseMode(window, enable);
 			if (enable)
 			{
 			    // Flush this value, it's going to be jittery
 			    float filler;
-			    SDL.SDL_GetRelativeMouseState(out filler, out filler);
+			    SDL_GetRelativeMouseState(&filler, &filler);
 			}
 		}
 
@@ -1402,7 +1352,7 @@ namespace Microsoft.Xna.Framework
 					return AppDomain.CurrentDomain.BaseDirectory;
 				}
 			}
-			string result = SDL.SDL_GetBasePath();
+			string result = SDL_GetBasePath();
 			if (string.IsNullOrEmpty(result))
 			{
 				result = AppDomain.CurrentDomain.BaseDirectory;
@@ -1492,7 +1442,7 @@ namespace Microsoft.Xna.Framework
 			 * the game folder is made early!
 			 * -flibit
 			 */
-			return SDL.SDL_GetPrefPath(null, exeName);
+			return SDL_GetPrefPath(null, exeName);
 		}
 
 		public static DriveInfo GetDriveInfo(string storageRoot)
@@ -1576,14 +1526,14 @@ namespace Microsoft.Xna.Framework
 		public static IntPtr ReadToPointer(string path, out IntPtr size)
 		{
 			UIntPtr resultSize;
-			IntPtr result = SDL.SDL_LoadFile(path, out resultSize);
+			IntPtr result = SDL_LoadFile(path, &resultSize);
 			size = (IntPtr) resultSize.ToPointer();
 			return result;
 		}
 
 		public static void FreeFilePointer(IntPtr file)
 		{
-			SDL.SDL_free(file);
+			SDL_free(file);
 		}
 
 		#endregion
@@ -1592,11 +1542,11 @@ namespace Microsoft.Xna.Framework
 
 		public static void ShowRuntimeError(string title, string message)
 		{
-			SDL.SDL_ShowSimpleMessageBox(
-				SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR,
+			SDL_ShowSimpleMessageBox(
+				SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR,
 				title ?? "",
 				message ?? "",
-				IntPtr.Zero
+				null
 			);
 		}
 
@@ -1612,21 +1562,21 @@ namespace Microsoft.Xna.Framework
 		private static bool micInit = false;
 
 		// FIXME SDL3: This is really sloppy -flibit
-		private static Dictionary<uint, IntPtr> micStreams;
+		private static Dictionary<SDL_AudioDeviceID, IntPtr> micStreams;
 
 		public static Microphone[] GetMicrophones()
 		{
 			// Init subsystem if needed
 			if (!micInit)
 			{
-				SDL.SDL_InitSubSystem(SDL.SDL_InitFlags.SDL_INIT_AUDIO);
-				micStreams = new Dictionary<uint, IntPtr>();
+				SDL_InitSubSystem(SDL_InitFlags.SDL_INIT_AUDIO);
+				micStreams = new Dictionary<SDL_AudioDeviceID, IntPtr>();
 				micInit = true;
 			}
 
 			// How many devices do we have...?
 			int numDev;
-			uint* devices = (uint*) SDL.SDL_GetAudioRecordingDevices(out numDev);
+			SDL_AudioDeviceID* devices = SDL_GetAudioRecordingDevices(&numDev);
 			if (numDev < 1)
 			{
 				// Blech
@@ -1635,72 +1585,72 @@ namespace Microsoft.Xna.Framework
 			Microphone[] result = new Microphone[numDev + 1];
 
 			// Default input format
-			SDL.SDL_AudioSpec want = new SDL.SDL_AudioSpec();
+			SDL_AudioSpec want = new SDL_AudioSpec();
 			want.freq = Microphone.SAMPLERATE;
-			want.format = SDL.SDL_AudioFormat.SDL_AUDIO_S16;
+			want.format = SDL_AUDIO_S16;
 			want.channels = 1;
 
 			// First mic is always OS default
 			result[0] = new Microphone(
-				SDL.SDL_OpenAudioDevice(
-					0xFFFFFFFEu, // FIXME CSHARP: SDL_AUDIO_DEVICE_DEFAULT_RECORDING
-					ref want
+				SDL_OpenAudioDevice(
+					SDL_AUDIO_DEVICE_DEFAULT_RECORDING, // FIXME CSHARP: SDL_AUDIO_DEVICE_DEFAULT_RECORDING
+					&want
 				),
 				"Default Device"
 			);
 			for (int i = 0; i < numDev; i += 1)
 			{
-				string name = SDL.SDL_GetAudioDeviceName(devices[i]);
+				string name = SDL_GetAudioDeviceName(devices[i]);
 				result[i + 1] = new Microphone(
-					SDL.SDL_OpenAudioDevice(
+					SDL_OpenAudioDevice(
 						devices[i],
-						ref want
+						&want
 					),
 					name
 				);
 
-				IntPtr stream;
-				SDL.SDL_AudioSpec have;
+				SDL_AudioStream* stream;
+				SDL_AudioSpec have;
 				int filler;
-				SDL.SDL_GetAudioDeviceFormat(devices[i], out have, out filler);
-				stream = SDL.SDL_CreateAudioStream(ref want, ref have);
+				SDL_GetAudioDeviceFormat(devices[i], &have, &filler);
+				stream = SDL_CreateAudioStream(&want, &have);
 
-				SDL.SDL_BindAudioStream(devices[i], stream);
-				micStreams.Add(devices[i], stream);
+				SDL_BindAudioStream(devices[i], stream);
+				micStreams.Add(devices[i], (IntPtr)stream);
 			}
-			SDL.SDL_free((IntPtr) devices);
+			SDL_free((IntPtr) devices);
 			return result;
 		}
 
 		public static unsafe int GetMicrophoneSamples(
-			uint handle,
+			SDL_AudioDeviceID handle,
 			byte[] buffer,
 			int offset,
 			int count
 		) {
 			fixed (byte* ptr = &buffer[offset])
 			{
-				return (int) SDL.SDL_GetAudioStreamData(
-					micStreams[handle],
+				return (int) SDL_GetAudioStreamData(
+					(SDL_AudioStream*)micStreams[handle],
 					(IntPtr) ptr,
 					count
 				);
 			}
 		}
 
-		public static int GetMicrophoneQueuedBytes(uint handle)
+		public static int GetMicrophoneQueuedBytes(SDL_AudioDeviceID handle)
 		{
-			return SDL.SDL_GetAudioStreamQueued(micStreams[handle]);
+			return SDL_GetAudioStreamQueued((SDL_AudioStream*)micStreams[handle]);
 		}
 
-		public static void StartMicrophone(uint handle)
+		public static void StartMicrophone(SDL_AudioDeviceID handle)
 		{
-			SDL.SDL_ResumeAudioDevice(handle);
+			SDL_ResumeAudioDevice(handle);
 		}
 
-		public static void StopMicrophone(uint handle)
+		public static void StopMicrophone(SDL_AudioDeviceID handle)
 		{
-			SDL.SDL_PauseAudioDevice(handle);
+			SDL_PauseAudioDevice(handle);
 		}
 
 		#endregion
@@ -1708,8 +1658,8 @@ namespace Microsoft.Xna.Framework
 		#region GamePad Backend
 
 		// Controller device information
-		private static IntPtr[] INTERNAL_devices = new IntPtr[GamePad.GAMEPAD_COUNT];
-		private static Dictionary<uint, int> INTERNAL_instanceList = new Dictionary<uint, int>();
+		private static SDL_Gamepad*[] INTERNAL_devices = new SDL_Gamepad*[GamePad.GAMEPAD_COUNT];
+		private static Dictionary<SDL_JoystickID, int> INTERNAL_instanceList = new Dictionary<SDL_JoystickID, int>();
 		private static string[] INTERNAL_guids = GenStringArray();
 
 		// Cached GamePadStates/Capabilities
@@ -1731,7 +1681,7 @@ namespace Microsoft.Xna.Framework
 
 		public static GamePadCapabilities GetGamePadCapabilities(int index)
 		{
-			if (INTERNAL_devices[index] == IntPtr.Zero)
+			if (INTERNAL_devices[index] == null)
 			{
 				return new GamePadCapabilities();
 			}
@@ -1740,8 +1690,8 @@ namespace Microsoft.Xna.Framework
 
 		public static GamePadState GetGamePadState(int index, GamePadDeadZone deadZoneMode)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				return new GamePadState();
 			}
@@ -1749,61 +1699,61 @@ namespace Microsoft.Xna.Framework
 			// Sticks
 			const float axisDivisor = 32767.0f;
 			Vector2 stickLeft = new Vector2(
-				SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX) / axisDivisor,
-				SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY) / -axisDivisor
+				SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX) / axisDivisor,
+				SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY) / -axisDivisor
 			);
 			Vector2 stickRight = new Vector2(
-				SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX) / axisDivisor,
-				SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY) / -axisDivisor
+				SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX) / axisDivisor,
+				SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY) / -axisDivisor
 			);
 
 			// Triggers
-			float triggerLeft = SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER) / axisDivisor;
-			float triggerRight = SDL.SDL_GetGamepadAxis(device, SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) / axisDivisor;
+			float triggerLeft = SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER) / axisDivisor;
+			float triggerRight = SDL_GetGamepadAxis(device, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) / axisDivisor;
 
 			// Buttons
 			Buttons gc_buttonState = (Buttons) 0;
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH))
 			{
 				gc_buttonState |= Buttons.A;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST))
 			{
 				gc_buttonState |= Buttons.B;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST))
 			{
 				gc_buttonState |= Buttons.X;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH))
 			{
 				gc_buttonState |= Buttons.Y;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK))
 			{
 				gc_buttonState |= Buttons.Back;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_GUIDE))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_GUIDE))
 			{
 				gc_buttonState |= Buttons.BigButton;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START))
 			{
 				gc_buttonState |= Buttons.Start;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK))
 			{
 				gc_buttonState |= Buttons.LeftStick;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK))
 			{
 				gc_buttonState |= Buttons.RightStick;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER))
 			{
 				gc_buttonState |= Buttons.LeftShoulder;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER))
 			{
 				gc_buttonState |= Buttons.RightShoulder;
 			}
@@ -1813,49 +1763,49 @@ namespace Microsoft.Xna.Framework
 			ButtonState dpadDown = ButtonState.Released;
 			ButtonState dpadLeft = ButtonState.Released;
 			ButtonState dpadRight = ButtonState.Released;
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP))
 			{
 				gc_buttonState |= Buttons.DPadUp;
 				dpadUp = ButtonState.Pressed;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN))
 			{
 				gc_buttonState |= Buttons.DPadDown;
 				dpadDown = ButtonState.Pressed;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT))
 			{
 				gc_buttonState |= Buttons.DPadLeft;
 				dpadLeft = ButtonState.Pressed;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
 			{
 				gc_buttonState |= Buttons.DPadRight;
 				dpadRight = ButtonState.Pressed;
 			}
 
 			// Extensions
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_MISC1))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_MISC1))
 			{
 				gc_buttonState |= Buttons.Misc1EXT;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1))
 			{
 				gc_buttonState |= Buttons.Paddle1EXT;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE1))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE1))
 			{
 				gc_buttonState |= Buttons.Paddle2EXT;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2))
 			{
 				gc_buttonState |= Buttons.Paddle3EXT;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE2))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE2))
 			{
 				gc_buttonState |= Buttons.Paddle4EXT;
 			}
-			if (SDL.SDL_GetGamepadButton(device, SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_TOUCHPAD))
+			if (SDL_GetGamepadButton(device, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_TOUCHPAD))
 			{
 				gc_buttonState |= Buttons.TouchPadEXT;
 			}
@@ -1880,13 +1830,13 @@ namespace Microsoft.Xna.Framework
 
 		public static bool SetGamePadVibration(int index, float leftMotor, float rightMotor)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				return false;
 			}
 
-			return SDL.SDL_RumbleGamepad(
+			return SDL_RumbleGamepad(
 				device,
 				(ushort) (MathHelper.Clamp(leftMotor, 0.0f, 1.0f) * 0xFFFF),
 				(ushort) (MathHelper.Clamp(rightMotor, 0.0f, 1.0f) * 0xFFFF),
@@ -1896,13 +1846,13 @@ namespace Microsoft.Xna.Framework
 
 		public static bool SetGamePadTriggerVibration(int index, float leftTrigger, float rightTrigger)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				return false;
 			}
 
-			return SDL.SDL_RumbleGamepadTriggers(
+			return SDL_RumbleGamepadTriggers(
 				device,
 				(ushort) (MathHelper.Clamp(leftTrigger, 0.0f, 1.0f) * 0xFFFF),
 				(ushort) (MathHelper.Clamp(rightTrigger, 0.0f, 1.0f) * 0xFFFF),
@@ -1917,13 +1867,13 @@ namespace Microsoft.Xna.Framework
 
 		public static void SetGamePadLightBar(int index, Color color)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				return;
 			}
 
-			SDL.SDL_SetGamepadLED(
+			SDL_SetGamepadLED(
 				device,
 				color.R,
 				color.G,
@@ -1933,20 +1883,20 @@ namespace Microsoft.Xna.Framework
 
 		public static bool GetGamePadGyro(int index, out Vector3 gyro)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				gyro = Vector3.Zero;
 				return false;
 			}
 
-			if (!SDL.SDL_GamepadSensorEnabled(
+			if (!SDL_GamepadSensorEnabled(
 				device,
-				SDL.SDL_SensorType.SDL_SENSOR_GYRO
+				SDL_SensorType.SDL_SENSOR_GYRO
 			)) {
-				SDL.SDL_SetGamepadSensorEnabled(
+				SDL_SetGamepadSensorEnabled(
 					device,
-					SDL.SDL_SensorType.SDL_SENSOR_GYRO,
+					SDL_SensorType.SDL_SENSOR_GYRO,
 					true
 				);
 			}
@@ -1954,9 +1904,9 @@ namespace Microsoft.Xna.Framework
 			unsafe
 			{
 				float* data = stackalloc float[3];
-				if (!SDL.SDL_GetGamepadSensorData(
+				if (!SDL_GetGamepadSensorData(
 					device,
-					SDL.SDL_SensorType.SDL_SENSOR_GYRO,
+					SDL_SensorType.SDL_SENSOR_GYRO,
 					data,
 					3
 				)) {
@@ -1972,20 +1922,20 @@ namespace Microsoft.Xna.Framework
 
 		public static bool GetGamePadAccelerometer(int index, out Vector3 accel)
 		{
-			IntPtr device = INTERNAL_devices[index];
-			if (device == IntPtr.Zero)
+			SDL_Gamepad* device = INTERNAL_devices[index];
+			if (device == null)
 			{
 				accel = Vector3.Zero;
 				return false;
 			}
 
-			if (!SDL.SDL_GamepadSensorEnabled(
+			if (!SDL_GamepadSensorEnabled(
 				device,
-				SDL.SDL_SensorType.SDL_SENSOR_ACCEL
+				SDL_SensorType.SDL_SENSOR_ACCEL
 			)) {
-				SDL.SDL_SetGamepadSensorEnabled(
+				SDL_SetGamepadSensorEnabled(
 					device,
-					SDL.SDL_SensorType.SDL_SENSOR_ACCEL,
+					SDL_SensorType.SDL_SENSOR_ACCEL,
 					true
 				);
 			}
@@ -1993,9 +1943,9 @@ namespace Microsoft.Xna.Framework
 			unsafe
 			{
 				float* data = stackalloc float[3];
-				if (!SDL.SDL_GetGamepadSensorData(
+				if (!SDL_GetGamepadSensorData(
 					device,
-					SDL.SDL_SensorType.SDL_SENSOR_ACCEL,
+					SDL_SensorType.SDL_SENSOR_ACCEL,
 					data,
 					3
 				)) {
@@ -2009,12 +1959,12 @@ namespace Microsoft.Xna.Framework
 			}
 		}
 
-		private static void INTERNAL_AddInstance(uint dev)
+		private static void INTERNAL_AddInstance(SDL_JoystickID dev)
 		{
 			int which = -1;
 			for (int i = 0; i < INTERNAL_devices.Length; i += 1)
 			{
-				if (INTERNAL_devices[i] == IntPtr.Zero)
+				if (INTERNAL_devices[i] == null)
 				{
 					which = i;
 					break;
@@ -2026,21 +1976,21 @@ namespace Microsoft.Xna.Framework
 			}
 
 			// Clear the error buffer. We're about to do a LOT of dangerous stuff.
-			SDL.SDL_ClearError();
+			SDL_ClearError();
 
 			// Open the device!
-			INTERNAL_devices[which] = SDL.SDL_OpenGamepad(dev);
+			INTERNAL_devices[which] = SDL_OpenGamepad(dev);
 
 			// We use this when dealing with GUID initialization.
-			IntPtr thisJoystick = SDL.SDL_GetGamepadJoystick(INTERNAL_devices[which]);
+			SDL_Joystick* thisJoystick = SDL_GetGamepadJoystick(INTERNAL_devices[which]);
 
 			// Pair up the instance ID to the player index.
 			// FIXME: Remove check after 2.0.4? -flibit
-			uint thisInstance = SDL.SDL_GetJoystickID(thisJoystick);
+			SDL_JoystickID thisInstance = SDL_GetJoystickID(thisJoystick);
 			if (INTERNAL_instanceList.ContainsKey(thisInstance))
 			{
 				// Duplicate? Usually this is OSX being dumb, but...?
-				INTERNAL_devices[which] = IntPtr.Zero;
+				INTERNAL_devices[which] = null;
 				return;
 			}
 			INTERNAL_instanceList.Add(thisInstance, which);
@@ -2050,13 +2000,13 @@ namespace Microsoft.Xna.Framework
 			INTERNAL_states[which].IsConnected = true;
 
 			// Initialize the haptics for the joystick, if applicable.
-			bool hasRumble = SDL.SDL_RumbleGamepad(
+			bool hasRumble = SDL_RumbleGamepad(
 				INTERNAL_devices[which],
 				0,
 				0,
 				0
 			);
-			bool hasTriggerRumble = SDL.SDL_RumbleGamepadTriggers(
+			bool hasTriggerRumble = SDL_RumbleGamepadTriggers(
 				INTERNAL_devices[which],
 				0,
 				0,
@@ -2064,53 +2014,53 @@ namespace Microsoft.Xna.Framework
 			);
 
 			// Need gamepad properties for things like LED
-			uint propertiesID = SDL.SDL_GetGamepadProperties(INTERNAL_devices[which]);
+			SDL_PropertiesID propertiesID = SDL_GetGamepadProperties(INTERNAL_devices[which]);
 
 			// An SDL_GameController _should_ always be complete...
 			GamePadCapabilities caps = new GamePadCapabilities();
 			caps.IsConnected = true;
-			caps.GamePadType = INTERNAL_gamepadType[(int) SDL.SDL_GetJoystickType(thisJoystick)];
-			caps.HasAButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH);
-			caps.HasBButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST);
-			caps.HasXButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST);
-			caps.HasYButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH);
-			caps.HasBackButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK);
-			caps.HasBigButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_GUIDE);
-			caps.HasStartButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START);
-			caps.HasLeftStickButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK);
-			caps.HasRightStickButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK);
-			caps.HasLeftShoulderButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
-			caps.HasRightShoulderButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
-			caps.HasDPadUpButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP);
-			caps.HasDPadDownButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN);
-			caps.HasDPadLeftButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT);
-			caps.HasDPadRightButton = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
-			caps.HasLeftXThumbStick = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX);
-			caps.HasLeftYThumbStick = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY);
-			caps.HasRightXThumbStick = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX);
-			caps.HasRightYThumbStick = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY);
-			caps.HasLeftTrigger = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
-			caps.HasRightTrigger = SDL.SDL_GamepadHasAxis(INTERNAL_devices[which], SDL.SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+			caps.GamePadType = INTERNAL_gamepadType[(int) SDL_GetJoystickType(thisJoystick)];
+			caps.HasAButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH);
+			caps.HasBButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST);
+			caps.HasXButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST);
+			caps.HasYButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH);
+			caps.HasBackButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK);
+			caps.HasBigButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_GUIDE);
+			caps.HasStartButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START);
+			caps.HasLeftStickButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK);
+			caps.HasRightStickButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+			caps.HasLeftShoulderButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+			caps.HasRightShoulderButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
+			caps.HasDPadUpButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP);
+			caps.HasDPadDownButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+			caps.HasDPadLeftButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+			caps.HasDPadRightButton = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+			caps.HasLeftXThumbStick = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX);
+			caps.HasLeftYThumbStick = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY);
+			caps.HasRightXThumbStick = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX);
+			caps.HasRightYThumbStick = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY);
+			caps.HasLeftTrigger = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
+			caps.HasRightTrigger = SDL_GamepadHasAxis(INTERNAL_devices[which], SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
 			caps.HasLeftVibrationMotor = hasRumble;
 			caps.HasRightVibrationMotor = hasRumble;
 			caps.HasVoiceSupport = false;
-			caps.HasLightBarEXT = SDL.SDL_GetBooleanProperty(propertiesID, "SDL.joystick.cap.rgb_led", false);
+			caps.HasLightBarEXT = SDL_GetBooleanProperty(propertiesID, "joystick.cap.rgb_led", false);
 			caps.HasTriggerVibrationMotorsEXT = hasTriggerRumble;
-			caps.HasMisc1EXT = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_MISC1);
-			caps.HasPaddle1EXT = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1);
-			caps.HasPaddle2EXT = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE1);
-			caps.HasPaddle3EXT = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2);
-			caps.HasPaddle4EXT = SDL.SDL_GamepadHasButton(INTERNAL_devices[which], SDL.SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE2);
-			caps.HasTouchPadEXT = SDL.SDL_GetNumGamepadTouchpads(INTERNAL_devices[which]) > 0;
-			caps.HasGyroEXT = SDL.SDL_GamepadHasSensor(INTERNAL_devices[which], SDL.SDL_SensorType.SDL_SENSOR_GYRO);
-			caps.HasAccelerometerEXT = SDL.SDL_GamepadHasSensor(INTERNAL_devices[which], SDL.SDL_SensorType.SDL_SENSOR_ACCEL);
+			caps.HasMisc1EXT = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_MISC1);
+			caps.HasPaddle1EXT = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1);
+			caps.HasPaddle2EXT = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE1);
+			caps.HasPaddle3EXT = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2);
+			caps.HasPaddle4EXT = SDL_GamepadHasButton(INTERNAL_devices[which], SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_PADDLE2);
+			caps.HasTouchPadEXT = SDL_GetNumGamepadTouchpads(INTERNAL_devices[which]) > 0;
+			caps.HasGyroEXT = SDL_GamepadHasSensor(INTERNAL_devices[which], SDL_SensorType.SDL_SENSOR_GYRO);
+			caps.HasAccelerometerEXT = SDL_GamepadHasSensor(INTERNAL_devices[which], SDL_SensorType.SDL_SENSOR_ACCEL);
 			INTERNAL_capabilities[which] = caps;
 
 			/* Store the GUID string for this device
 			 * FIXME: Replace GetGUIDEXT string with 3 short values -flibit
 			 */
-			ushort vendor = SDL.SDL_GetJoystickVendor(thisJoystick);
-			ushort product = SDL.SDL_GetJoystickProduct(thisJoystick);
+			ushort vendor = SDL_GetJoystickVendor(thisJoystick);
+			ushort product = SDL_GetJoystickProduct(thisJoystick);
 			if (vendor == 0x00 && product == 0x00)
 			{
 				INTERNAL_guids[which] = "xinput";
@@ -2128,18 +2078,18 @@ namespace Microsoft.Xna.Framework
 
 			if (vendor == 0x28de) // Valve
 			{
-				SDL.SDL_GamepadType gct = SDL.SDL_GetGamepadType(INTERNAL_devices[which]);
+				SDL_GamepadType gct = SDL_GetGamepadType(INTERNAL_devices[which]);
 
-				if (	gct == SDL.SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOX360 ||
-					gct == SDL.SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOXONE	)
+				if (	gct == SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOX360 ||
+					gct == SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOXONE	)
 				{
 					INTERNAL_guids[which] = "xinput";
 				}
-				else if (gct == SDL.SDL_GamepadType.SDL_GAMEPAD_TYPE_PS4)
+				else if (gct == SDL_GamepadType.SDL_GAMEPAD_TYPE_PS4)
 				{
 					INTERNAL_guids[which] = "4c05c405";
 				}
-				else if (gct == SDL.SDL_GamepadType.SDL_GAMEPAD_TYPE_PS5)
+				else if (gct == SDL_GamepadType.SDL_GAMEPAD_TYPE_PS5)
 				{
 					INTERNAL_guids[which] = "4c05e60c";
 				}
@@ -2147,7 +2097,7 @@ namespace Microsoft.Xna.Framework
 
 			// Print controller information to stdout.
 			string deviceInfo;
-			string mapping = SDL.SDL_GetGamepadMapping(INTERNAL_devices[which]);
+			string mapping = SDL_GetGamepadMapping(INTERNAL_devices[which]);
 			if (string.IsNullOrEmpty(mapping))
 			{
 				deviceInfo = "Mapping not found";
@@ -2158,13 +2108,13 @@ namespace Microsoft.Xna.Framework
 			}
 			FNALoggerEXT.LogInfo(
 				"Controller " + which.ToString() + ": " +
-				SDL.SDL_GetGamepadName(INTERNAL_devices[which]) + ", " +
+				SDL_GetGamepadName(INTERNAL_devices[which]) + ", " +
 				"GUID: " + INTERNAL_guids[which] + ", " +
 				deviceInfo
 			);
 		}
 
-		private static void INTERNAL_RemoveInstance(uint dev)
+		private static void INTERNAL_RemoveInstance(SDL_JoystickID dev)
 		{
 			int output;
 			if (!INTERNAL_instanceList.TryGetValue(dev, out output))
@@ -2173,13 +2123,13 @@ namespace Microsoft.Xna.Framework
 				return;
 			}
 			INTERNAL_instanceList.Remove(dev);
-			SDL.SDL_CloseGamepad(INTERNAL_devices[output]);
-			INTERNAL_devices[output] = IntPtr.Zero;
+			SDL_CloseGamepad(INTERNAL_devices[output]);
+			INTERNAL_devices[output] = null;
 			INTERNAL_states[output] = new GamePadState();
 			INTERNAL_guids[output] = String.Empty;
 
 			// A lot of errors can happen here, but honestly, they can be ignored...
-			SDL.SDL_ClearError();
+			SDL_ClearError();
 
 			FNALoggerEXT.LogInfo("Removed device, player: " + output.ToString());
 		}
@@ -2208,7 +2158,7 @@ namespace Microsoft.Xna.Framework
 			 * -caleb
 			 */
 			int numDevices;
-			SDL.SDL_free(SDL.SDL_GetTouchDevices(out numDevices));
+			SDL_free(SDL_GetTouchDevices(&numDevices));
 			bool touchDeviceExists = numDevices > 0;
 			return new TouchPanelCapabilities(
 				touchDeviceExists,
@@ -2220,7 +2170,7 @@ namespace Microsoft.Xna.Framework
 		{
 			// Poll the touch device for all active fingers
 			int fingers;
-			IntPtr fingerArray = SDL.SDL_GetTouchFingers(GetTouchDeviceId(0), out fingers);
+			SDL_Finger** fingerArray = SDL_GetTouchFingers(GetTouchDeviceId(0), &fingers);
 
 			for (int i = 0; i < TouchPanel.MAX_TOUCHES; i += 1)
 			{
@@ -2231,7 +2181,7 @@ namespace Microsoft.Xna.Framework
 					continue;
 				}
 
-				SDL.SDL_Finger* finger = ((SDL.SDL_Finger**) fingerArray)[i];
+				SDL_Finger* finger = ((SDL_Finger**) fingerArray)[i];
 
 				// Send the finger data to the TouchPanel
 				TouchPanel.SetFinger(
@@ -2244,22 +2194,22 @@ namespace Microsoft.Xna.Framework
 				);
 			}
 
-			SDL.SDL_free(fingerArray);
+			SDL_free(fingerArray);
 		}
 
 		public static int GetNumTouchFingers()
 		{
 			int fingers;
-			SDL.SDL_free(SDL.SDL_GetTouchFingers(GetTouchDeviceId(0), out fingers));
+			SDL_free(SDL_GetTouchFingers(GetTouchDeviceId(0), &fingers));
 			return fingers;
 		}
 
-		private static unsafe ulong GetTouchDeviceId(int index)
+		private static unsafe SDL_TouchID GetTouchDeviceId(int index)
 		{
 			int touchDeviceCount;
-			IntPtr touchDeviceIDs = SDL.SDL_GetTouchDevices(out touchDeviceCount);
-			ulong result = index >= 0 && index < touchDeviceCount ? ((ulong*) touchDeviceIDs)[index] : 0;
-			SDL.SDL_free(touchDeviceIDs);
+			SDL_TouchID* touchDeviceIDs = SDL_GetTouchDevices(&touchDeviceCount);
+			SDL_TouchID result = index >= 0 && index < touchDeviceCount ? (touchDeviceIDs)[index] : 0;
+			SDL_free(touchDeviceIDs);
 			return result;
 		}
 
@@ -2267,19 +2217,19 @@ namespace Microsoft.Xna.Framework
 
 		#region TextInput Methods
 
-		public static bool IsTextInputActive(IntPtr window)
+		public static bool IsTextInputActive(SDL_Window* window)
 		{
-			return SDL.SDL_TextInputActive(window);
+			return SDL_TextInputActive(window);
 		}
 
-		public static void StartTextInput(IntPtr window)
+		public static void StartTextInput(SDL_Window* window)
 		{
-			SDL.SDL_StartTextInput(window);
+			SDL_StartTextInput(window);
 		}
 
-		public static void StopTextInput(IntPtr window)
+		public static void StopTextInput(SDL_Window* window)
 		{
-			SDL.SDL_StopTextInput(window);
+			SDL_StopTextInput(window);
 		}
 
 		#endregion
@@ -2293,390 +2243,390 @@ namespace Microsoft.Xna.Framework
 		 */
 		private static Dictionary<int, Keys> INTERNAL_keyMap = new Dictionary<int, Keys>()
 		{
-			{ (int) SDL.SDL_Keycode.SDLK_A,			Keys.A },
-			{ (int) SDL.SDL_Keycode.SDLK_B,			Keys.B },
-			{ (int) SDL.SDL_Keycode.SDLK_C,			Keys.C },
-			{ (int) SDL.SDL_Keycode.SDLK_D,			Keys.D },
-			{ (int) SDL.SDL_Keycode.SDLK_E,			Keys.E },
-			{ (int) SDL.SDL_Keycode.SDLK_F,			Keys.F },
-			{ (int) SDL.SDL_Keycode.SDLK_G,			Keys.G },
-			{ (int) SDL.SDL_Keycode.SDLK_H,			Keys.H },
-			{ (int) SDL.SDL_Keycode.SDLK_I,			Keys.I },
-			{ (int) SDL.SDL_Keycode.SDLK_J,			Keys.J },
-			{ (int) SDL.SDL_Keycode.SDLK_K,			Keys.K },
-			{ (int) SDL.SDL_Keycode.SDLK_L,			Keys.L },
-			{ (int) SDL.SDL_Keycode.SDLK_M,			Keys.M },
-			{ (int) SDL.SDL_Keycode.SDLK_N,			Keys.N },
-			{ (int) SDL.SDL_Keycode.SDLK_O,			Keys.O },
-			{ (int) SDL.SDL_Keycode.SDLK_P,			Keys.P },
-			{ (int) SDL.SDL_Keycode.SDLK_Q,			Keys.Q },
-			{ (int) SDL.SDL_Keycode.SDLK_R,			Keys.R },
-			{ (int) SDL.SDL_Keycode.SDLK_S,			Keys.S },
-			{ (int) SDL.SDL_Keycode.SDLK_T,			Keys.T },
-			{ (int) SDL.SDL_Keycode.SDLK_U,			Keys.U },
-			{ (int) SDL.SDL_Keycode.SDLK_V,			Keys.V },
-			{ (int) SDL.SDL_Keycode.SDLK_W,			Keys.W },
-			{ (int) SDL.SDL_Keycode.SDLK_X,			Keys.X },
-			{ (int) SDL.SDL_Keycode.SDLK_Y,			Keys.Y },
-			{ (int) SDL.SDL_Keycode.SDLK_Z,			Keys.Z },
-			{ (int) SDL.SDL_Keycode.SDLK_0,			Keys.D0 },
-			{ (int) SDL.SDL_Keycode.SDLK_1,			Keys.D1 },
-			{ (int) SDL.SDL_Keycode.SDLK_2,			Keys.D2 },
-			{ (int) SDL.SDL_Keycode.SDLK_3,			Keys.D3 },
-			{ (int) SDL.SDL_Keycode.SDLK_4,			Keys.D4 },
-			{ (int) SDL.SDL_Keycode.SDLK_5,			Keys.D5 },
-			{ (int) SDL.SDL_Keycode.SDLK_6,			Keys.D6 },
-			{ (int) SDL.SDL_Keycode.SDLK_7,			Keys.D7 },
-			{ (int) SDL.SDL_Keycode.SDLK_8,			Keys.D8 },
-			{ (int) SDL.SDL_Keycode.SDLK_9,			Keys.D9 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_0,		Keys.NumPad0 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_1,		Keys.NumPad1 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_2,		Keys.NumPad2 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_3,		Keys.NumPad3 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_4,		Keys.NumPad4 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_5,		Keys.NumPad5 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_6,		Keys.NumPad6 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_7,		Keys.NumPad7 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_8,		Keys.NumPad8 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_9,		Keys.NumPad9 },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_CLEAR,		Keys.OemClear },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_DECIMAL,	Keys.Decimal },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_DIVIDE,		Keys.Divide },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_ENTER,		Keys.Enter },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_MINUS,		Keys.Subtract },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_MULTIPLY,	Keys.Multiply },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_PERIOD,		Keys.OemPeriod },
-			{ (int) SDL.SDL_Keycode.SDLK_KP_PLUS,		Keys.Add },
-			{ (int) SDL.SDL_Keycode.SDLK_F1,		Keys.F1 },
-			{ (int) SDL.SDL_Keycode.SDLK_F2,		Keys.F2 },
-			{ (int) SDL.SDL_Keycode.SDLK_F3,		Keys.F3 },
-			{ (int) SDL.SDL_Keycode.SDLK_F4,		Keys.F4 },
-			{ (int) SDL.SDL_Keycode.SDLK_F5,		Keys.F5 },
-			{ (int) SDL.SDL_Keycode.SDLK_F6,		Keys.F6 },
-			{ (int) SDL.SDL_Keycode.SDLK_F7,		Keys.F7 },
-			{ (int) SDL.SDL_Keycode.SDLK_F8,		Keys.F8 },
-			{ (int) SDL.SDL_Keycode.SDLK_F9,		Keys.F9 },
-			{ (int) SDL.SDL_Keycode.SDLK_F10,		Keys.F10 },
-			{ (int) SDL.SDL_Keycode.SDLK_F11,		Keys.F11 },
-			{ (int) SDL.SDL_Keycode.SDLK_F12,		Keys.F12 },
-			{ (int) SDL.SDL_Keycode.SDLK_F13,		Keys.F13 },
-			{ (int) SDL.SDL_Keycode.SDLK_F14,		Keys.F14 },
-			{ (int) SDL.SDL_Keycode.SDLK_F15,		Keys.F15 },
-			{ (int) SDL.SDL_Keycode.SDLK_F16,		Keys.F16 },
-			{ (int) SDL.SDL_Keycode.SDLK_F17,		Keys.F17 },
-			{ (int) SDL.SDL_Keycode.SDLK_F18,		Keys.F18 },
-			{ (int) SDL.SDL_Keycode.SDLK_F19,		Keys.F19 },
-			{ (int) SDL.SDL_Keycode.SDLK_F20,		Keys.F20 },
-			{ (int) SDL.SDL_Keycode.SDLK_F21,		Keys.F21 },
-			{ (int) SDL.SDL_Keycode.SDLK_F22,		Keys.F22 },
-			{ (int) SDL.SDL_Keycode.SDLK_F23,		Keys.F23 },
-			{ (int) SDL.SDL_Keycode.SDLK_F24,		Keys.F24 },
-			{ (int) SDL.SDL_Keycode.SDLK_SPACE,		Keys.Space },
-			{ (int) SDL.SDL_Keycode.SDLK_UP,		Keys.Up },
-			{ (int) SDL.SDL_Keycode.SDLK_DOWN,		Keys.Down },
-			{ (int) SDL.SDL_Keycode.SDLK_LEFT,		Keys.Left },
-			{ (int) SDL.SDL_Keycode.SDLK_RIGHT,		Keys.Right },
-			{ (int) SDL.SDL_Keycode.SDLK_LALT,		Keys.LeftAlt },
-			{ (int) SDL.SDL_Keycode.SDLK_RALT,		Keys.RightAlt },
-			{ (int) SDL.SDL_Keycode.SDLK_LCTRL,		Keys.LeftControl },
-			{ (int) SDL.SDL_Keycode.SDLK_RCTRL,		Keys.RightControl },
-			{ (int) SDL.SDL_Keycode.SDLK_LGUI,		Keys.LeftWindows },
-			{ (int) SDL.SDL_Keycode.SDLK_RGUI,		Keys.RightWindows },
-			{ (int) SDL.SDL_Keycode.SDLK_LSHIFT,		Keys.LeftShift },
-			{ (int) SDL.SDL_Keycode.SDLK_RSHIFT,		Keys.RightShift },
-			{ (int) SDL.SDL_Keycode.SDLK_APPLICATION,	Keys.Apps },
-			{ (int) SDL.SDL_Keycode.SDLK_MENU,		Keys.Apps },
-			{ (int) SDL.SDL_Keycode.SDLK_SLASH,		Keys.OemQuestion },
-			{ (int) SDL.SDL_Keycode.SDLK_BACKSLASH,		Keys.OemPipe },
-			{ (int) SDL.SDL_Keycode.SDLK_LEFTBRACKET,	Keys.OemOpenBrackets },
-			{ (int) SDL.SDL_Keycode.SDLK_RIGHTBRACKET,	Keys.OemCloseBrackets },
-			{ (int) SDL.SDL_Keycode.SDLK_CAPSLOCK,		Keys.CapsLock },
-			{ (int) SDL.SDL_Keycode.SDLK_COMMA,		Keys.OemComma },
-			{ (int) SDL.SDL_Keycode.SDLK_DELETE,		Keys.Delete },
-			{ (int) SDL.SDL_Keycode.SDLK_END,		Keys.End },
-			{ (int) SDL.SDL_Keycode.SDLK_BACKSPACE,		Keys.Back },
-			{ (int) SDL.SDL_Keycode.SDLK_RETURN,		Keys.Enter },
-			{ (int) SDL.SDL_Keycode.SDLK_ESCAPE,		Keys.Escape },
-			{ (int) SDL.SDL_Keycode.SDLK_HOME,		Keys.Home },
-			{ (int) SDL.SDL_Keycode.SDLK_INSERT,		Keys.Insert },
-			{ (int) SDL.SDL_Keycode.SDLK_MINUS,		Keys.OemMinus },
-			{ (int) SDL.SDL_Keycode.SDLK_NUMLOCKCLEAR,	Keys.NumLock },
-			{ (int) SDL.SDL_Keycode.SDLK_PAGEUP,		Keys.PageUp },
-			{ (int) SDL.SDL_Keycode.SDLK_PAGEDOWN,		Keys.PageDown },
-			{ (int) SDL.SDL_Keycode.SDLK_PAUSE,		Keys.Pause },
-			{ (int) SDL.SDL_Keycode.SDLK_PERIOD,		Keys.OemPeriod },
-			{ (int) SDL.SDL_Keycode.SDLK_EQUALS,		Keys.OemPlus },
-			{ (int) SDL.SDL_Keycode.SDLK_PRINTSCREEN,	Keys.PrintScreen },
-			{ (int) SDL.SDL_Keycode.SDLK_APOSTROPHE,	Keys.OemQuotes },
-			{ (int) SDL.SDL_Keycode.SDLK_SCROLLLOCK,	Keys.Scroll },
-			{ (int) SDL.SDL_Keycode.SDLK_SEMICOLON,		Keys.OemSemicolon },
-			{ (int) SDL.SDL_Keycode.SDLK_SLEEP,		Keys.Sleep },
-			{ (int) SDL.SDL_Keycode.SDLK_TAB,		Keys.Tab },
-			{ (int) SDL.SDL_Keycode.SDLK_GRAVE,		Keys.OemTilde },
-			{ (int) SDL.SDL_Keycode.SDLK_VOLUMEUP,		Keys.VolumeUp },
-			{ (int) SDL.SDL_Keycode.SDLK_VOLUMEDOWN,	Keys.VolumeDown },
+			{ (int) SDL_Keycode.SDLK_A,			Keys.A },
+			{ (int) SDL_Keycode.SDLK_B,			Keys.B },
+			{ (int) SDL_Keycode.SDLK_C,			Keys.C },
+			{ (int) SDL_Keycode.SDLK_D,			Keys.D },
+			{ (int) SDL_Keycode.SDLK_E,			Keys.E },
+			{ (int) SDL_Keycode.SDLK_F,			Keys.F },
+			{ (int) SDL_Keycode.SDLK_G,			Keys.G },
+			{ (int) SDL_Keycode.SDLK_H,			Keys.H },
+			{ (int) SDL_Keycode.SDLK_I,			Keys.I },
+			{ (int) SDL_Keycode.SDLK_J,			Keys.J },
+			{ (int) SDL_Keycode.SDLK_K,			Keys.K },
+			{ (int) SDL_Keycode.SDLK_L,			Keys.L },
+			{ (int) SDL_Keycode.SDLK_M,			Keys.M },
+			{ (int) SDL_Keycode.SDLK_N,			Keys.N },
+			{ (int) SDL_Keycode.SDLK_O,			Keys.O },
+			{ (int) SDL_Keycode.SDLK_P,			Keys.P },
+			{ (int) SDL_Keycode.SDLK_Q,			Keys.Q },
+			{ (int) SDL_Keycode.SDLK_R,			Keys.R },
+			{ (int) SDL_Keycode.SDLK_S,			Keys.S },
+			{ (int) SDL_Keycode.SDLK_T,			Keys.T },
+			{ (int) SDL_Keycode.SDLK_U,			Keys.U },
+			{ (int) SDL_Keycode.SDLK_V,			Keys.V },
+			{ (int) SDL_Keycode.SDLK_W,			Keys.W },
+			{ (int) SDL_Keycode.SDLK_X,			Keys.X },
+			{ (int) SDL_Keycode.SDLK_Y,			Keys.Y },
+			{ (int) SDL_Keycode.SDLK_Z,			Keys.Z },
+			{ (int) SDL_Keycode.SDLK_0,			Keys.D0 },
+			{ (int) SDL_Keycode.SDLK_1,			Keys.D1 },
+			{ (int) SDL_Keycode.SDLK_2,			Keys.D2 },
+			{ (int) SDL_Keycode.SDLK_3,			Keys.D3 },
+			{ (int) SDL_Keycode.SDLK_4,			Keys.D4 },
+			{ (int) SDL_Keycode.SDLK_5,			Keys.D5 },
+			{ (int) SDL_Keycode.SDLK_6,			Keys.D6 },
+			{ (int) SDL_Keycode.SDLK_7,			Keys.D7 },
+			{ (int) SDL_Keycode.SDLK_8,			Keys.D8 },
+			{ (int) SDL_Keycode.SDLK_9,			Keys.D9 },
+			{ (int) SDL_Keycode.SDLK_KP_0,		Keys.NumPad0 },
+			{ (int) SDL_Keycode.SDLK_KP_1,		Keys.NumPad1 },
+			{ (int) SDL_Keycode.SDLK_KP_2,		Keys.NumPad2 },
+			{ (int) SDL_Keycode.SDLK_KP_3,		Keys.NumPad3 },
+			{ (int) SDL_Keycode.SDLK_KP_4,		Keys.NumPad4 },
+			{ (int) SDL_Keycode.SDLK_KP_5,		Keys.NumPad5 },
+			{ (int) SDL_Keycode.SDLK_KP_6,		Keys.NumPad6 },
+			{ (int) SDL_Keycode.SDLK_KP_7,		Keys.NumPad7 },
+			{ (int) SDL_Keycode.SDLK_KP_8,		Keys.NumPad8 },
+			{ (int) SDL_Keycode.SDLK_KP_9,		Keys.NumPad9 },
+			{ (int) SDL_Keycode.SDLK_KP_CLEAR,		Keys.OemClear },
+			{ (int) SDL_Keycode.SDLK_KP_DECIMAL,	Keys.Decimal },
+			{ (int) SDL_Keycode.SDLK_KP_DIVIDE,		Keys.Divide },
+			{ (int) SDL_Keycode.SDLK_KP_ENTER,		Keys.Enter },
+			{ (int) SDL_Keycode.SDLK_KP_MINUS,		Keys.Subtract },
+			{ (int) SDL_Keycode.SDLK_KP_MULTIPLY,	Keys.Multiply },
+			{ (int) SDL_Keycode.SDLK_KP_PERIOD,		Keys.OemPeriod },
+			{ (int) SDL_Keycode.SDLK_KP_PLUS,		Keys.Add },
+			{ (int) SDL_Keycode.SDLK_F1,		Keys.F1 },
+			{ (int) SDL_Keycode.SDLK_F2,		Keys.F2 },
+			{ (int) SDL_Keycode.SDLK_F3,		Keys.F3 },
+			{ (int) SDL_Keycode.SDLK_F4,		Keys.F4 },
+			{ (int) SDL_Keycode.SDLK_F5,		Keys.F5 },
+			{ (int) SDL_Keycode.SDLK_F6,		Keys.F6 },
+			{ (int) SDL_Keycode.SDLK_F7,		Keys.F7 },
+			{ (int) SDL_Keycode.SDLK_F8,		Keys.F8 },
+			{ (int) SDL_Keycode.SDLK_F9,		Keys.F9 },
+			{ (int) SDL_Keycode.SDLK_F10,		Keys.F10 },
+			{ (int) SDL_Keycode.SDLK_F11,		Keys.F11 },
+			{ (int) SDL_Keycode.SDLK_F12,		Keys.F12 },
+			{ (int) SDL_Keycode.SDLK_F13,		Keys.F13 },
+			{ (int) SDL_Keycode.SDLK_F14,		Keys.F14 },
+			{ (int) SDL_Keycode.SDLK_F15,		Keys.F15 },
+			{ (int) SDL_Keycode.SDLK_F16,		Keys.F16 },
+			{ (int) SDL_Keycode.SDLK_F17,		Keys.F17 },
+			{ (int) SDL_Keycode.SDLK_F18,		Keys.F18 },
+			{ (int) SDL_Keycode.SDLK_F19,		Keys.F19 },
+			{ (int) SDL_Keycode.SDLK_F20,		Keys.F20 },
+			{ (int) SDL_Keycode.SDLK_F21,		Keys.F21 },
+			{ (int) SDL_Keycode.SDLK_F22,		Keys.F22 },
+			{ (int) SDL_Keycode.SDLK_F23,		Keys.F23 },
+			{ (int) SDL_Keycode.SDLK_F24,		Keys.F24 },
+			{ (int) SDL_Keycode.SDLK_SPACE,		Keys.Space },
+			{ (int) SDL_Keycode.SDLK_UP,		Keys.Up },
+			{ (int) SDL_Keycode.SDLK_DOWN,		Keys.Down },
+			{ (int) SDL_Keycode.SDLK_LEFT,		Keys.Left },
+			{ (int) SDL_Keycode.SDLK_RIGHT,		Keys.Right },
+			{ (int) SDL_Keycode.SDLK_LALT,		Keys.LeftAlt },
+			{ (int) SDL_Keycode.SDLK_RALT,		Keys.RightAlt },
+			{ (int) SDL_Keycode.SDLK_LCTRL,		Keys.LeftControl },
+			{ (int) SDL_Keycode.SDLK_RCTRL,		Keys.RightControl },
+			{ (int) SDL_Keycode.SDLK_LGUI,		Keys.LeftWindows },
+			{ (int) SDL_Keycode.SDLK_RGUI,		Keys.RightWindows },
+			{ (int) SDL_Keycode.SDLK_LSHIFT,		Keys.LeftShift },
+			{ (int) SDL_Keycode.SDLK_RSHIFT,		Keys.RightShift },
+			{ (int) SDL_Keycode.SDLK_APPLICATION,	Keys.Apps },
+			{ (int) SDL_Keycode.SDLK_MENU,		Keys.Apps },
+			{ (int) SDL_Keycode.SDLK_SLASH,		Keys.OemQuestion },
+			{ (int) SDL_Keycode.SDLK_BACKSLASH,		Keys.OemPipe },
+			{ (int) SDL_Keycode.SDLK_LEFTBRACKET,	Keys.OemOpenBrackets },
+			{ (int) SDL_Keycode.SDLK_RIGHTBRACKET,	Keys.OemCloseBrackets },
+			{ (int) SDL_Keycode.SDLK_CAPSLOCK,		Keys.CapsLock },
+			{ (int) SDL_Keycode.SDLK_COMMA,		Keys.OemComma },
+			{ (int) SDL_Keycode.SDLK_DELETE,		Keys.Delete },
+			{ (int) SDL_Keycode.SDLK_END,		Keys.End },
+			{ (int) SDL_Keycode.SDLK_BACKSPACE,		Keys.Back },
+			{ (int) SDL_Keycode.SDLK_RETURN,		Keys.Enter },
+			{ (int) SDL_Keycode.SDLK_ESCAPE,		Keys.Escape },
+			{ (int) SDL_Keycode.SDLK_HOME,		Keys.Home },
+			{ (int) SDL_Keycode.SDLK_INSERT,		Keys.Insert },
+			{ (int) SDL_Keycode.SDLK_MINUS,		Keys.OemMinus },
+			{ (int) SDL_Keycode.SDLK_NUMLOCKCLEAR,	Keys.NumLock },
+			{ (int) SDL_Keycode.SDLK_PAGEUP,		Keys.PageUp },
+			{ (int) SDL_Keycode.SDLK_PAGEDOWN,		Keys.PageDown },
+			{ (int) SDL_Keycode.SDLK_PAUSE,		Keys.Pause },
+			{ (int) SDL_Keycode.SDLK_PERIOD,		Keys.OemPeriod },
+			{ (int) SDL_Keycode.SDLK_EQUALS,		Keys.OemPlus },
+			{ (int) SDL_Keycode.SDLK_PRINTSCREEN,	Keys.PrintScreen },
+			{ (int) SDL_Keycode.SDLK_APOSTROPHE,	Keys.OemQuotes },
+			{ (int) SDL_Keycode.SDLK_SCROLLLOCK,	Keys.Scroll },
+			{ (int) SDL_Keycode.SDLK_SEMICOLON,		Keys.OemSemicolon },
+			{ (int) SDL_Keycode.SDLK_SLEEP,		Keys.Sleep },
+			{ (int) SDL_Keycode.SDLK_TAB,		Keys.Tab },
+			{ (int) SDL_Keycode.SDLK_GRAVE,		Keys.OemTilde },
+			{ (int) SDL_Keycode.SDLK_VOLUMEUP,		Keys.VolumeUp },
+			{ (int) SDL_Keycode.SDLK_VOLUMEDOWN,	Keys.VolumeDown },
 			{ '²' /* FIXME: AZERTY SDL3? -flibit */,	Keys.OemTilde },
 			{ 'é' /* FIXME: BEPO SDL3? -flibit */,		Keys.None },
 			{ '|' /* FIXME: Norwegian SDL3? -flibit */,	Keys.OemPipe },
 			{ '+' /* FIXME: Norwegian SDL3? -flibit */,	Keys.OemPlus },
 			{ 'ø' /* FIXME: Norwegian SDL3? -flibit */,	Keys.OemSemicolon },
 			{ 'æ' /* FIXME: Norwegian SDL3? -flibit */,	Keys.OemQuotes },
-			{ (int) SDL.SDL_Keycode.SDLK_UNKNOWN,		Keys.None }
+			{ (int) SDL_Keycode.SDLK_UNKNOWN,		Keys.None }
 		};
 		private static Dictionary<int, Keys> INTERNAL_scanMap = new Dictionary<int, Keys>()
 		{
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_A,		Keys.A },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_B,		Keys.B },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_C,		Keys.C },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_D,		Keys.D },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_E,		Keys.E },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F,		Keys.F },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_G,		Keys.G },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_H,		Keys.H },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_I,		Keys.I },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_J,		Keys.J },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_K,		Keys.K },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_L,		Keys.L },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_M,		Keys.M },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_N,		Keys.N },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_O,		Keys.O },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_P,		Keys.P },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_Q,		Keys.Q },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_R,		Keys.R },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_S,		Keys.S },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_T,		Keys.T },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_U,		Keys.U },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_V,		Keys.V },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_W,		Keys.W },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_X,		Keys.X },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_Y,		Keys.Y },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_Z,		Keys.Z },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_0,		Keys.D0 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_1,		Keys.D1 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_2,		Keys.D2 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_3,		Keys.D3 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_4,		Keys.D4 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_5,		Keys.D5 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_6,		Keys.D6 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_7,		Keys.D7 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_8,		Keys.D8 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_9,		Keys.D9 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_0,		Keys.NumPad0 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_1,		Keys.NumPad1 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_2,		Keys.NumPad2 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_3,		Keys.NumPad3 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_4,		Keys.NumPad4 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_5,		Keys.NumPad5 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_6,		Keys.NumPad6 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_7,		Keys.NumPad7 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_8,		Keys.NumPad8 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_9,		Keys.NumPad9 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_CLEAR,		Keys.OemClear },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_DECIMAL,	Keys.Decimal },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_DIVIDE,	Keys.Divide },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_ENTER,		Keys.Enter },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_MINUS,		Keys.Subtract },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_MULTIPLY,	Keys.Multiply },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_PERIOD,	Keys.OemPeriod },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_KP_PLUS,		Keys.Add },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F1,		Keys.F1 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F2,		Keys.F2 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F3,		Keys.F3 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F4,		Keys.F4 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F5,		Keys.F5 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F6,		Keys.F6 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F7,		Keys.F7 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F8,		Keys.F8 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F9,		Keys.F9 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F10,		Keys.F10 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F11,		Keys.F11 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F12,		Keys.F12 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F13,		Keys.F13 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F14,		Keys.F14 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F15,		Keys.F15 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F16,		Keys.F16 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F17,		Keys.F17 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F18,		Keys.F18 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F19,		Keys.F19 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F20,		Keys.F20 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F21,		Keys.F21 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F22,		Keys.F22 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F23,		Keys.F23 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_F24,		Keys.F24 },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_SPACE,		Keys.Space },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_UP,		Keys.Up },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_DOWN,		Keys.Down },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LEFT,		Keys.Left },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RIGHT,		Keys.Right },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LALT,		Keys.LeftAlt },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RALT,		Keys.RightAlt },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LCTRL,		Keys.LeftControl },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RCTRL,		Keys.RightControl },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LGUI,		Keys.LeftWindows },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RGUI,		Keys.RightWindows },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LSHIFT,		Keys.LeftShift },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RSHIFT,		Keys.RightShift },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_APPLICATION,	Keys.Apps },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_MENU,		Keys.Apps },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_SLASH,		Keys.OemQuestion },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_BACKSLASH,	Keys.OemPipe },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_LEFTBRACKET,	Keys.OemOpenBrackets },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET,	Keys.OemCloseBrackets },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_CAPSLOCK,		Keys.CapsLock },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_COMMA,		Keys.OemComma },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_DELETE,		Keys.Delete },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_END,		Keys.End },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_BACKSPACE,	Keys.Back },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_RETURN,		Keys.Enter },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_ESCAPE,		Keys.Escape },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_HOME,		Keys.Home },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_INSERT,		Keys.Insert },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_MINUS,		Keys.OemMinus },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_NUMLOCKCLEAR,	Keys.NumLock },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_PAGEUP,		Keys.PageUp },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_PAGEDOWN,		Keys.PageDown },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_PAUSE,		Keys.Pause },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_PERIOD,		Keys.OemPeriod },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_EQUALS,		Keys.OemPlus },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_PRINTSCREEN,	Keys.PrintScreen },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_APOSTROPHE,	Keys.OemQuotes },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_SCROLLLOCK,	Keys.Scroll },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_SEMICOLON,	Keys.OemSemicolon },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_SLEEP,		Keys.Sleep },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_TAB,		Keys.Tab },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_GRAVE,		Keys.OemTilde },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_VOLUMEUP,		Keys.VolumeUp },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_VOLUMEDOWN,	Keys.VolumeDown },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_UNKNOWN,		Keys.None },
+			{ (int) SDL_Scancode.SDL_SCANCODE_A,		Keys.A },
+			{ (int) SDL_Scancode.SDL_SCANCODE_B,		Keys.B },
+			{ (int) SDL_Scancode.SDL_SCANCODE_C,		Keys.C },
+			{ (int) SDL_Scancode.SDL_SCANCODE_D,		Keys.D },
+			{ (int) SDL_Scancode.SDL_SCANCODE_E,		Keys.E },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F,		Keys.F },
+			{ (int) SDL_Scancode.SDL_SCANCODE_G,		Keys.G },
+			{ (int) SDL_Scancode.SDL_SCANCODE_H,		Keys.H },
+			{ (int) SDL_Scancode.SDL_SCANCODE_I,		Keys.I },
+			{ (int) SDL_Scancode.SDL_SCANCODE_J,		Keys.J },
+			{ (int) SDL_Scancode.SDL_SCANCODE_K,		Keys.K },
+			{ (int) SDL_Scancode.SDL_SCANCODE_L,		Keys.L },
+			{ (int) SDL_Scancode.SDL_SCANCODE_M,		Keys.M },
+			{ (int) SDL_Scancode.SDL_SCANCODE_N,		Keys.N },
+			{ (int) SDL_Scancode.SDL_SCANCODE_O,		Keys.O },
+			{ (int) SDL_Scancode.SDL_SCANCODE_P,		Keys.P },
+			{ (int) SDL_Scancode.SDL_SCANCODE_Q,		Keys.Q },
+			{ (int) SDL_Scancode.SDL_SCANCODE_R,		Keys.R },
+			{ (int) SDL_Scancode.SDL_SCANCODE_S,		Keys.S },
+			{ (int) SDL_Scancode.SDL_SCANCODE_T,		Keys.T },
+			{ (int) SDL_Scancode.SDL_SCANCODE_U,		Keys.U },
+			{ (int) SDL_Scancode.SDL_SCANCODE_V,		Keys.V },
+			{ (int) SDL_Scancode.SDL_SCANCODE_W,		Keys.W },
+			{ (int) SDL_Scancode.SDL_SCANCODE_X,		Keys.X },
+			{ (int) SDL_Scancode.SDL_SCANCODE_Y,		Keys.Y },
+			{ (int) SDL_Scancode.SDL_SCANCODE_Z,		Keys.Z },
+			{ (int) SDL_Scancode.SDL_SCANCODE_0,		Keys.D0 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_1,		Keys.D1 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_2,		Keys.D2 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_3,		Keys.D3 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_4,		Keys.D4 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_5,		Keys.D5 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_6,		Keys.D6 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_7,		Keys.D7 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_8,		Keys.D8 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_9,		Keys.D9 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_0,		Keys.NumPad0 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_1,		Keys.NumPad1 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_2,		Keys.NumPad2 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_3,		Keys.NumPad3 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_4,		Keys.NumPad4 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_5,		Keys.NumPad5 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_6,		Keys.NumPad6 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_7,		Keys.NumPad7 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_8,		Keys.NumPad8 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_9,		Keys.NumPad9 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_CLEAR,		Keys.OemClear },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_DECIMAL,	Keys.Decimal },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_DIVIDE,	Keys.Divide },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_ENTER,		Keys.Enter },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_MINUS,		Keys.Subtract },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_MULTIPLY,	Keys.Multiply },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_PERIOD,	Keys.OemPeriod },
+			{ (int) SDL_Scancode.SDL_SCANCODE_KP_PLUS,		Keys.Add },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F1,		Keys.F1 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F2,		Keys.F2 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F3,		Keys.F3 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F4,		Keys.F4 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F5,		Keys.F5 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F6,		Keys.F6 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F7,		Keys.F7 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F8,		Keys.F8 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F9,		Keys.F9 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F10,		Keys.F10 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F11,		Keys.F11 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F12,		Keys.F12 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F13,		Keys.F13 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F14,		Keys.F14 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F15,		Keys.F15 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F16,		Keys.F16 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F17,		Keys.F17 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F18,		Keys.F18 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F19,		Keys.F19 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F20,		Keys.F20 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F21,		Keys.F21 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F22,		Keys.F22 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F23,		Keys.F23 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_F24,		Keys.F24 },
+			{ (int) SDL_Scancode.SDL_SCANCODE_SPACE,		Keys.Space },
+			{ (int) SDL_Scancode.SDL_SCANCODE_UP,		Keys.Up },
+			{ (int) SDL_Scancode.SDL_SCANCODE_DOWN,		Keys.Down },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LEFT,		Keys.Left },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RIGHT,		Keys.Right },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LALT,		Keys.LeftAlt },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RALT,		Keys.RightAlt },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LCTRL,		Keys.LeftControl },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RCTRL,		Keys.RightControl },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LGUI,		Keys.LeftWindows },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RGUI,		Keys.RightWindows },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LSHIFT,		Keys.LeftShift },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RSHIFT,		Keys.RightShift },
+			{ (int) SDL_Scancode.SDL_SCANCODE_APPLICATION,	Keys.Apps },
+			{ (int) SDL_Scancode.SDL_SCANCODE_MENU,		Keys.Apps },
+			{ (int) SDL_Scancode.SDL_SCANCODE_SLASH,		Keys.OemQuestion },
+			{ (int) SDL_Scancode.SDL_SCANCODE_BACKSLASH,	Keys.OemPipe },
+			{ (int) SDL_Scancode.SDL_SCANCODE_LEFTBRACKET,	Keys.OemOpenBrackets },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET,	Keys.OemCloseBrackets },
+			{ (int) SDL_Scancode.SDL_SCANCODE_CAPSLOCK,		Keys.CapsLock },
+			{ (int) SDL_Scancode.SDL_SCANCODE_COMMA,		Keys.OemComma },
+			{ (int) SDL_Scancode.SDL_SCANCODE_DELETE,		Keys.Delete },
+			{ (int) SDL_Scancode.SDL_SCANCODE_END,		Keys.End },
+			{ (int) SDL_Scancode.SDL_SCANCODE_BACKSPACE,	Keys.Back },
+			{ (int) SDL_Scancode.SDL_SCANCODE_RETURN,		Keys.Enter },
+			{ (int) SDL_Scancode.SDL_SCANCODE_ESCAPE,		Keys.Escape },
+			{ (int) SDL_Scancode.SDL_SCANCODE_HOME,		Keys.Home },
+			{ (int) SDL_Scancode.SDL_SCANCODE_INSERT,		Keys.Insert },
+			{ (int) SDL_Scancode.SDL_SCANCODE_MINUS,		Keys.OemMinus },
+			{ (int) SDL_Scancode.SDL_SCANCODE_NUMLOCKCLEAR,	Keys.NumLock },
+			{ (int) SDL_Scancode.SDL_SCANCODE_PAGEUP,		Keys.PageUp },
+			{ (int) SDL_Scancode.SDL_SCANCODE_PAGEDOWN,		Keys.PageDown },
+			{ (int) SDL_Scancode.SDL_SCANCODE_PAUSE,		Keys.Pause },
+			{ (int) SDL_Scancode.SDL_SCANCODE_PERIOD,		Keys.OemPeriod },
+			{ (int) SDL_Scancode.SDL_SCANCODE_EQUALS,		Keys.OemPlus },
+			{ (int) SDL_Scancode.SDL_SCANCODE_PRINTSCREEN,	Keys.PrintScreen },
+			{ (int) SDL_Scancode.SDL_SCANCODE_APOSTROPHE,	Keys.OemQuotes },
+			{ (int) SDL_Scancode.SDL_SCANCODE_SCROLLLOCK,	Keys.Scroll },
+			{ (int) SDL_Scancode.SDL_SCANCODE_SEMICOLON,	Keys.OemSemicolon },
+			{ (int) SDL_Scancode.SDL_SCANCODE_SLEEP,		Keys.Sleep },
+			{ (int) SDL_Scancode.SDL_SCANCODE_TAB,		Keys.Tab },
+			{ (int) SDL_Scancode.SDL_SCANCODE_GRAVE,		Keys.OemTilde },
+			{ (int) SDL_Scancode.SDL_SCANCODE_VOLUMEUP,		Keys.VolumeUp },
+			{ (int) SDL_Scancode.SDL_SCANCODE_VOLUMEDOWN,	Keys.VolumeDown },
+			{ (int) SDL_Scancode.SDL_SCANCODE_UNKNOWN,		Keys.None },
 			/* FIXME: The following scancodes need verification! */
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_NONUSHASH,	Keys.None },
-			{ (int) SDL.SDL_Scancode.SDL_SCANCODE_NONUSBACKSLASH,	Keys.None }
+			{ (int) SDL_Scancode.SDL_SCANCODE_NONUSHASH,	Keys.None },
+			{ (int) SDL_Scancode.SDL_SCANCODE_NONUSBACKSLASH,	Keys.None }
 		};
-		private static Dictionary<int, SDL.SDL_Scancode> INTERNAL_xnaMap = new Dictionary<int, SDL.SDL_Scancode>()
+		private static Dictionary<int, SDL_Scancode> INTERNAL_xnaMap = new Dictionary<int, SDL_Scancode>()
 		{
-			{ (int) Keys.A,			SDL.SDL_Scancode.SDL_SCANCODE_A },
-			{ (int) Keys.B,			SDL.SDL_Scancode.SDL_SCANCODE_B },
-			{ (int) Keys.C,			SDL.SDL_Scancode.SDL_SCANCODE_C },
-			{ (int) Keys.D,			SDL.SDL_Scancode.SDL_SCANCODE_D },
-			{ (int) Keys.E,			SDL.SDL_Scancode.SDL_SCANCODE_E },
-			{ (int) Keys.F,			SDL.SDL_Scancode.SDL_SCANCODE_F },
-			{ (int) Keys.G,			SDL.SDL_Scancode.SDL_SCANCODE_G },
-			{ (int) Keys.H,			SDL.SDL_Scancode.SDL_SCANCODE_H },
-			{ (int) Keys.I,			SDL.SDL_Scancode.SDL_SCANCODE_I },
-			{ (int) Keys.J,			SDL.SDL_Scancode.SDL_SCANCODE_J },
-			{ (int) Keys.K,			SDL.SDL_Scancode.SDL_SCANCODE_K },
-			{ (int) Keys.L,			SDL.SDL_Scancode.SDL_SCANCODE_L },
-			{ (int) Keys.M,			SDL.SDL_Scancode.SDL_SCANCODE_M },
-			{ (int) Keys.N,			SDL.SDL_Scancode.SDL_SCANCODE_N },
-			{ (int) Keys.O,			SDL.SDL_Scancode.SDL_SCANCODE_O },
-			{ (int) Keys.P,			SDL.SDL_Scancode.SDL_SCANCODE_P },
-			{ (int) Keys.Q,			SDL.SDL_Scancode.SDL_SCANCODE_Q },
-			{ (int) Keys.R,			SDL.SDL_Scancode.SDL_SCANCODE_R },
-			{ (int) Keys.S,			SDL.SDL_Scancode.SDL_SCANCODE_S },
-			{ (int) Keys.T,			SDL.SDL_Scancode.SDL_SCANCODE_T },
-			{ (int) Keys.U,			SDL.SDL_Scancode.SDL_SCANCODE_U },
-			{ (int) Keys.V,			SDL.SDL_Scancode.SDL_SCANCODE_V },
-			{ (int) Keys.W,			SDL.SDL_Scancode.SDL_SCANCODE_W },
-			{ (int) Keys.X,			SDL.SDL_Scancode.SDL_SCANCODE_X },
-			{ (int) Keys.Y,			SDL.SDL_Scancode.SDL_SCANCODE_Y },
-			{ (int) Keys.Z,			SDL.SDL_Scancode.SDL_SCANCODE_Z },
-			{ (int) Keys.D0,		SDL.SDL_Scancode.SDL_SCANCODE_0 },
-			{ (int) Keys.D1,		SDL.SDL_Scancode.SDL_SCANCODE_1 },
-			{ (int) Keys.D2,		SDL.SDL_Scancode.SDL_SCANCODE_2 },
-			{ (int) Keys.D3,		SDL.SDL_Scancode.SDL_SCANCODE_3 },
-			{ (int) Keys.D4,		SDL.SDL_Scancode.SDL_SCANCODE_4 },
-			{ (int) Keys.D5,		SDL.SDL_Scancode.SDL_SCANCODE_5 },
-			{ (int) Keys.D6,		SDL.SDL_Scancode.SDL_SCANCODE_6 },
-			{ (int) Keys.D7,		SDL.SDL_Scancode.SDL_SCANCODE_7 },
-			{ (int) Keys.D8,		SDL.SDL_Scancode.SDL_SCANCODE_8 },
-			{ (int) Keys.D9,		SDL.SDL_Scancode.SDL_SCANCODE_9 },
-			{ (int) Keys.NumPad0,		SDL.SDL_Scancode.SDL_SCANCODE_KP_0 },
-			{ (int) Keys.NumPad1,		SDL.SDL_Scancode.SDL_SCANCODE_KP_1 },
-			{ (int) Keys.NumPad2,		SDL.SDL_Scancode.SDL_SCANCODE_KP_2 },
-			{ (int) Keys.NumPad3,		SDL.SDL_Scancode.SDL_SCANCODE_KP_3 },
-			{ (int) Keys.NumPad4,		SDL.SDL_Scancode.SDL_SCANCODE_KP_4 },
-			{ (int) Keys.NumPad5,		SDL.SDL_Scancode.SDL_SCANCODE_KP_5 },
-			{ (int) Keys.NumPad6,		SDL.SDL_Scancode.SDL_SCANCODE_KP_6 },
-			{ (int) Keys.NumPad7,		SDL.SDL_Scancode.SDL_SCANCODE_KP_7 },
-			{ (int) Keys.NumPad8,		SDL.SDL_Scancode.SDL_SCANCODE_KP_8 },
-			{ (int) Keys.NumPad9,		SDL.SDL_Scancode.SDL_SCANCODE_KP_9 },
-			{ (int) Keys.OemClear,		SDL.SDL_Scancode.SDL_SCANCODE_KP_CLEAR },
-			{ (int) Keys.Decimal,		SDL.SDL_Scancode.SDL_SCANCODE_KP_DECIMAL },
-			{ (int) Keys.Divide,		SDL.SDL_Scancode.SDL_SCANCODE_KP_DIVIDE },
-			{ (int) Keys.Multiply,		SDL.SDL_Scancode.SDL_SCANCODE_KP_MULTIPLY },
-			{ (int) Keys.Subtract,		SDL.SDL_Scancode.SDL_SCANCODE_KP_MINUS },
-			{ (int) Keys.Add,		SDL.SDL_Scancode.SDL_SCANCODE_KP_PLUS },
-			{ (int) Keys.F1,		SDL.SDL_Scancode.SDL_SCANCODE_F1 },
-			{ (int) Keys.F2,		SDL.SDL_Scancode.SDL_SCANCODE_F2 },
-			{ (int) Keys.F3,		SDL.SDL_Scancode.SDL_SCANCODE_F3 },
-			{ (int) Keys.F4,		SDL.SDL_Scancode.SDL_SCANCODE_F4 },
-			{ (int) Keys.F5,		SDL.SDL_Scancode.SDL_SCANCODE_F5 },
-			{ (int) Keys.F6,		SDL.SDL_Scancode.SDL_SCANCODE_F6 },
-			{ (int) Keys.F7,		SDL.SDL_Scancode.SDL_SCANCODE_F7 },
-			{ (int) Keys.F8,		SDL.SDL_Scancode.SDL_SCANCODE_F8 },
-			{ (int) Keys.F9,		SDL.SDL_Scancode.SDL_SCANCODE_F9 },
-			{ (int) Keys.F10,		SDL.SDL_Scancode.SDL_SCANCODE_F10 },
-			{ (int) Keys.F11,		SDL.SDL_Scancode.SDL_SCANCODE_F11 },
-			{ (int) Keys.F12,		SDL.SDL_Scancode.SDL_SCANCODE_F12 },
-			{ (int) Keys.F13,		SDL.SDL_Scancode.SDL_SCANCODE_F13 },
-			{ (int) Keys.F14,		SDL.SDL_Scancode.SDL_SCANCODE_F14 },
-			{ (int) Keys.F15,		SDL.SDL_Scancode.SDL_SCANCODE_F15 },
-			{ (int) Keys.F16,		SDL.SDL_Scancode.SDL_SCANCODE_F16 },
-			{ (int) Keys.F17,		SDL.SDL_Scancode.SDL_SCANCODE_F17 },
-			{ (int) Keys.F18,		SDL.SDL_Scancode.SDL_SCANCODE_F18 },
-			{ (int) Keys.F19,		SDL.SDL_Scancode.SDL_SCANCODE_F19 },
-			{ (int) Keys.F20,		SDL.SDL_Scancode.SDL_SCANCODE_F20 },
-			{ (int) Keys.F21,		SDL.SDL_Scancode.SDL_SCANCODE_F21 },
-			{ (int) Keys.F22,		SDL.SDL_Scancode.SDL_SCANCODE_F22 },
-			{ (int) Keys.F23,		SDL.SDL_Scancode.SDL_SCANCODE_F23 },
-			{ (int) Keys.F24,		SDL.SDL_Scancode.SDL_SCANCODE_F24 },
-			{ (int) Keys.Space,		SDL.SDL_Scancode.SDL_SCANCODE_SPACE },
-			{ (int) Keys.Up,		SDL.SDL_Scancode.SDL_SCANCODE_UP },
-			{ (int) Keys.Down,		SDL.SDL_Scancode.SDL_SCANCODE_DOWN },
-			{ (int) Keys.Left,		SDL.SDL_Scancode.SDL_SCANCODE_LEFT },
-			{ (int) Keys.Right,		SDL.SDL_Scancode.SDL_SCANCODE_RIGHT },
-			{ (int) Keys.LeftAlt,		SDL.SDL_Scancode.SDL_SCANCODE_LALT },
-			{ (int) Keys.RightAlt,		SDL.SDL_Scancode.SDL_SCANCODE_RALT },
-			{ (int) Keys.LeftControl,	SDL.SDL_Scancode.SDL_SCANCODE_LCTRL },
-			{ (int) Keys.RightControl,	SDL.SDL_Scancode.SDL_SCANCODE_RCTRL },
-			{ (int) Keys.LeftWindows,	SDL.SDL_Scancode.SDL_SCANCODE_LGUI },
-			{ (int) Keys.RightWindows,	SDL.SDL_Scancode.SDL_SCANCODE_RGUI },
-			{ (int) Keys.LeftShift,		SDL.SDL_Scancode.SDL_SCANCODE_LSHIFT },
-			{ (int) Keys.RightShift,	SDL.SDL_Scancode.SDL_SCANCODE_RSHIFT },
-			{ (int) Keys.Apps,		SDL.SDL_Scancode.SDL_SCANCODE_APPLICATION },
-			{ (int) Keys.OemQuestion,	SDL.SDL_Scancode.SDL_SCANCODE_SLASH },
-			{ (int) Keys.OemPipe,		SDL.SDL_Scancode.SDL_SCANCODE_BACKSLASH },
-			{ (int) Keys.OemOpenBrackets,	SDL.SDL_Scancode.SDL_SCANCODE_LEFTBRACKET },
-			{ (int) Keys.OemCloseBrackets,	SDL.SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET },
-			{ (int) Keys.CapsLock,		SDL.SDL_Scancode.SDL_SCANCODE_CAPSLOCK },
-			{ (int) Keys.OemComma,		SDL.SDL_Scancode.SDL_SCANCODE_COMMA },
-			{ (int) Keys.Delete,		SDL.SDL_Scancode.SDL_SCANCODE_DELETE },
-			{ (int) Keys.End,		SDL.SDL_Scancode.SDL_SCANCODE_END },
-			{ (int) Keys.Back,		SDL.SDL_Scancode.SDL_SCANCODE_BACKSPACE },
-			{ (int) Keys.Enter,		SDL.SDL_Scancode.SDL_SCANCODE_RETURN },
-			{ (int) Keys.Escape,		SDL.SDL_Scancode.SDL_SCANCODE_ESCAPE },
-			{ (int) Keys.Home,		SDL.SDL_Scancode.SDL_SCANCODE_HOME },
-			{ (int) Keys.Insert,		SDL.SDL_Scancode.SDL_SCANCODE_INSERT },
-			{ (int) Keys.OemMinus,		SDL.SDL_Scancode.SDL_SCANCODE_MINUS },
-			{ (int) Keys.NumLock,		SDL.SDL_Scancode.SDL_SCANCODE_NUMLOCKCLEAR },
-			{ (int) Keys.PageUp,		SDL.SDL_Scancode.SDL_SCANCODE_PAGEUP },
-			{ (int) Keys.PageDown,		SDL.SDL_Scancode.SDL_SCANCODE_PAGEDOWN },
-			{ (int) Keys.Pause,		SDL.SDL_Scancode.SDL_SCANCODE_PAUSE },
-			{ (int) Keys.OemPeriod,		SDL.SDL_Scancode.SDL_SCANCODE_PERIOD },
-			{ (int) Keys.OemPlus,		SDL.SDL_Scancode.SDL_SCANCODE_EQUALS },
-			{ (int) Keys.PrintScreen,	SDL.SDL_Scancode.SDL_SCANCODE_PRINTSCREEN },
-			{ (int) Keys.OemQuotes,		SDL.SDL_Scancode.SDL_SCANCODE_APOSTROPHE },
-			{ (int) Keys.Scroll,		SDL.SDL_Scancode.SDL_SCANCODE_SCROLLLOCK },
-			{ (int) Keys.OemSemicolon,	SDL.SDL_Scancode.SDL_SCANCODE_SEMICOLON },
-			{ (int) Keys.Sleep,		SDL.SDL_Scancode.SDL_SCANCODE_SLEEP },
-			{ (int) Keys.Tab,		SDL.SDL_Scancode.SDL_SCANCODE_TAB },
-			{ (int) Keys.OemTilde,		SDL.SDL_Scancode.SDL_SCANCODE_GRAVE },
-			{ (int) Keys.VolumeUp,		SDL.SDL_Scancode.SDL_SCANCODE_VOLUMEUP },
-			{ (int) Keys.VolumeDown,	SDL.SDL_Scancode.SDL_SCANCODE_VOLUMEDOWN },
-			{ (int) Keys.None,		SDL.SDL_Scancode.SDL_SCANCODE_UNKNOWN }
+			{ (int) Keys.A,			SDL_Scancode.SDL_SCANCODE_A },
+			{ (int) Keys.B,			SDL_Scancode.SDL_SCANCODE_B },
+			{ (int) Keys.C,			SDL_Scancode.SDL_SCANCODE_C },
+			{ (int) Keys.D,			SDL_Scancode.SDL_SCANCODE_D },
+			{ (int) Keys.E,			SDL_Scancode.SDL_SCANCODE_E },
+			{ (int) Keys.F,			SDL_Scancode.SDL_SCANCODE_F },
+			{ (int) Keys.G,			SDL_Scancode.SDL_SCANCODE_G },
+			{ (int) Keys.H,			SDL_Scancode.SDL_SCANCODE_H },
+			{ (int) Keys.I,			SDL_Scancode.SDL_SCANCODE_I },
+			{ (int) Keys.J,			SDL_Scancode.SDL_SCANCODE_J },
+			{ (int) Keys.K,			SDL_Scancode.SDL_SCANCODE_K },
+			{ (int) Keys.L,			SDL_Scancode.SDL_SCANCODE_L },
+			{ (int) Keys.M,			SDL_Scancode.SDL_SCANCODE_M },
+			{ (int) Keys.N,			SDL_Scancode.SDL_SCANCODE_N },
+			{ (int) Keys.O,			SDL_Scancode.SDL_SCANCODE_O },
+			{ (int) Keys.P,			SDL_Scancode.SDL_SCANCODE_P },
+			{ (int) Keys.Q,			SDL_Scancode.SDL_SCANCODE_Q },
+			{ (int) Keys.R,			SDL_Scancode.SDL_SCANCODE_R },
+			{ (int) Keys.S,			SDL_Scancode.SDL_SCANCODE_S },
+			{ (int) Keys.T,			SDL_Scancode.SDL_SCANCODE_T },
+			{ (int) Keys.U,			SDL_Scancode.SDL_SCANCODE_U },
+			{ (int) Keys.V,			SDL_Scancode.SDL_SCANCODE_V },
+			{ (int) Keys.W,			SDL_Scancode.SDL_SCANCODE_W },
+			{ (int) Keys.X,			SDL_Scancode.SDL_SCANCODE_X },
+			{ (int) Keys.Y,			SDL_Scancode.SDL_SCANCODE_Y },
+			{ (int) Keys.Z,			SDL_Scancode.SDL_SCANCODE_Z },
+			{ (int) Keys.D0,		SDL_Scancode.SDL_SCANCODE_0 },
+			{ (int) Keys.D1,		SDL_Scancode.SDL_SCANCODE_1 },
+			{ (int) Keys.D2,		SDL_Scancode.SDL_SCANCODE_2 },
+			{ (int) Keys.D3,		SDL_Scancode.SDL_SCANCODE_3 },
+			{ (int) Keys.D4,		SDL_Scancode.SDL_SCANCODE_4 },
+			{ (int) Keys.D5,		SDL_Scancode.SDL_SCANCODE_5 },
+			{ (int) Keys.D6,		SDL_Scancode.SDL_SCANCODE_6 },
+			{ (int) Keys.D7,		SDL_Scancode.SDL_SCANCODE_7 },
+			{ (int) Keys.D8,		SDL_Scancode.SDL_SCANCODE_8 },
+			{ (int) Keys.D9,		SDL_Scancode.SDL_SCANCODE_9 },
+			{ (int) Keys.NumPad0,		SDL_Scancode.SDL_SCANCODE_KP_0 },
+			{ (int) Keys.NumPad1,		SDL_Scancode.SDL_SCANCODE_KP_1 },
+			{ (int) Keys.NumPad2,		SDL_Scancode.SDL_SCANCODE_KP_2 },
+			{ (int) Keys.NumPad3,		SDL_Scancode.SDL_SCANCODE_KP_3 },
+			{ (int) Keys.NumPad4,		SDL_Scancode.SDL_SCANCODE_KP_4 },
+			{ (int) Keys.NumPad5,		SDL_Scancode.SDL_SCANCODE_KP_5 },
+			{ (int) Keys.NumPad6,		SDL_Scancode.SDL_SCANCODE_KP_6 },
+			{ (int) Keys.NumPad7,		SDL_Scancode.SDL_SCANCODE_KP_7 },
+			{ (int) Keys.NumPad8,		SDL_Scancode.SDL_SCANCODE_KP_8 },
+			{ (int) Keys.NumPad9,		SDL_Scancode.SDL_SCANCODE_KP_9 },
+			{ (int) Keys.OemClear,		SDL_Scancode.SDL_SCANCODE_KP_CLEAR },
+			{ (int) Keys.Decimal,		SDL_Scancode.SDL_SCANCODE_KP_DECIMAL },
+			{ (int) Keys.Divide,		SDL_Scancode.SDL_SCANCODE_KP_DIVIDE },
+			{ (int) Keys.Multiply,		SDL_Scancode.SDL_SCANCODE_KP_MULTIPLY },
+			{ (int) Keys.Subtract,		SDL_Scancode.SDL_SCANCODE_KP_MINUS },
+			{ (int) Keys.Add,		SDL_Scancode.SDL_SCANCODE_KP_PLUS },
+			{ (int) Keys.F1,		SDL_Scancode.SDL_SCANCODE_F1 },
+			{ (int) Keys.F2,		SDL_Scancode.SDL_SCANCODE_F2 },
+			{ (int) Keys.F3,		SDL_Scancode.SDL_SCANCODE_F3 },
+			{ (int) Keys.F4,		SDL_Scancode.SDL_SCANCODE_F4 },
+			{ (int) Keys.F5,		SDL_Scancode.SDL_SCANCODE_F5 },
+			{ (int) Keys.F6,		SDL_Scancode.SDL_SCANCODE_F6 },
+			{ (int) Keys.F7,		SDL_Scancode.SDL_SCANCODE_F7 },
+			{ (int) Keys.F8,		SDL_Scancode.SDL_SCANCODE_F8 },
+			{ (int) Keys.F9,		SDL_Scancode.SDL_SCANCODE_F9 },
+			{ (int) Keys.F10,		SDL_Scancode.SDL_SCANCODE_F10 },
+			{ (int) Keys.F11,		SDL_Scancode.SDL_SCANCODE_F11 },
+			{ (int) Keys.F12,		SDL_Scancode.SDL_SCANCODE_F12 },
+			{ (int) Keys.F13,		SDL_Scancode.SDL_SCANCODE_F13 },
+			{ (int) Keys.F14,		SDL_Scancode.SDL_SCANCODE_F14 },
+			{ (int) Keys.F15,		SDL_Scancode.SDL_SCANCODE_F15 },
+			{ (int) Keys.F16,		SDL_Scancode.SDL_SCANCODE_F16 },
+			{ (int) Keys.F17,		SDL_Scancode.SDL_SCANCODE_F17 },
+			{ (int) Keys.F18,		SDL_Scancode.SDL_SCANCODE_F18 },
+			{ (int) Keys.F19,		SDL_Scancode.SDL_SCANCODE_F19 },
+			{ (int) Keys.F20,		SDL_Scancode.SDL_SCANCODE_F20 },
+			{ (int) Keys.F21,		SDL_Scancode.SDL_SCANCODE_F21 },
+			{ (int) Keys.F22,		SDL_Scancode.SDL_SCANCODE_F22 },
+			{ (int) Keys.F23,		SDL_Scancode.SDL_SCANCODE_F23 },
+			{ (int) Keys.F24,		SDL_Scancode.SDL_SCANCODE_F24 },
+			{ (int) Keys.Space,		SDL_Scancode.SDL_SCANCODE_SPACE },
+			{ (int) Keys.Up,		SDL_Scancode.SDL_SCANCODE_UP },
+			{ (int) Keys.Down,		SDL_Scancode.SDL_SCANCODE_DOWN },
+			{ (int) Keys.Left,		SDL_Scancode.SDL_SCANCODE_LEFT },
+			{ (int) Keys.Right,		SDL_Scancode.SDL_SCANCODE_RIGHT },
+			{ (int) Keys.LeftAlt,		SDL_Scancode.SDL_SCANCODE_LALT },
+			{ (int) Keys.RightAlt,		SDL_Scancode.SDL_SCANCODE_RALT },
+			{ (int) Keys.LeftControl,	SDL_Scancode.SDL_SCANCODE_LCTRL },
+			{ (int) Keys.RightControl,	SDL_Scancode.SDL_SCANCODE_RCTRL },
+			{ (int) Keys.LeftWindows,	SDL_Scancode.SDL_SCANCODE_LGUI },
+			{ (int) Keys.RightWindows,	SDL_Scancode.SDL_SCANCODE_RGUI },
+			{ (int) Keys.LeftShift,		SDL_Scancode.SDL_SCANCODE_LSHIFT },
+			{ (int) Keys.RightShift,	SDL_Scancode.SDL_SCANCODE_RSHIFT },
+			{ (int) Keys.Apps,		SDL_Scancode.SDL_SCANCODE_APPLICATION },
+			{ (int) Keys.OemQuestion,	SDL_Scancode.SDL_SCANCODE_SLASH },
+			{ (int) Keys.OemPipe,		SDL_Scancode.SDL_SCANCODE_BACKSLASH },
+			{ (int) Keys.OemOpenBrackets,	SDL_Scancode.SDL_SCANCODE_LEFTBRACKET },
+			{ (int) Keys.OemCloseBrackets,	SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET },
+			{ (int) Keys.CapsLock,		SDL_Scancode.SDL_SCANCODE_CAPSLOCK },
+			{ (int) Keys.OemComma,		SDL_Scancode.SDL_SCANCODE_COMMA },
+			{ (int) Keys.Delete,		SDL_Scancode.SDL_SCANCODE_DELETE },
+			{ (int) Keys.End,		SDL_Scancode.SDL_SCANCODE_END },
+			{ (int) Keys.Back,		SDL_Scancode.SDL_SCANCODE_BACKSPACE },
+			{ (int) Keys.Enter,		SDL_Scancode.SDL_SCANCODE_RETURN },
+			{ (int) Keys.Escape,		SDL_Scancode.SDL_SCANCODE_ESCAPE },
+			{ (int) Keys.Home,		SDL_Scancode.SDL_SCANCODE_HOME },
+			{ (int) Keys.Insert,		SDL_Scancode.SDL_SCANCODE_INSERT },
+			{ (int) Keys.OemMinus,		SDL_Scancode.SDL_SCANCODE_MINUS },
+			{ (int) Keys.NumLock,		SDL_Scancode.SDL_SCANCODE_NUMLOCKCLEAR },
+			{ (int) Keys.PageUp,		SDL_Scancode.SDL_SCANCODE_PAGEUP },
+			{ (int) Keys.PageDown,		SDL_Scancode.SDL_SCANCODE_PAGEDOWN },
+			{ (int) Keys.Pause,		SDL_Scancode.SDL_SCANCODE_PAUSE },
+			{ (int) Keys.OemPeriod,		SDL_Scancode.SDL_SCANCODE_PERIOD },
+			{ (int) Keys.OemPlus,		SDL_Scancode.SDL_SCANCODE_EQUALS },
+			{ (int) Keys.PrintScreen,	SDL_Scancode.SDL_SCANCODE_PRINTSCREEN },
+			{ (int) Keys.OemQuotes,		SDL_Scancode.SDL_SCANCODE_APOSTROPHE },
+			{ (int) Keys.Scroll,		SDL_Scancode.SDL_SCANCODE_SCROLLLOCK },
+			{ (int) Keys.OemSemicolon,	SDL_Scancode.SDL_SCANCODE_SEMICOLON },
+			{ (int) Keys.Sleep,		SDL_Scancode.SDL_SCANCODE_SLEEP },
+			{ (int) Keys.Tab,		SDL_Scancode.SDL_SCANCODE_TAB },
+			{ (int) Keys.OemTilde,		SDL_Scancode.SDL_SCANCODE_GRAVE },
+			{ (int) Keys.VolumeUp,		SDL_Scancode.SDL_SCANCODE_VOLUMEUP },
+			{ (int) Keys.VolumeDown,	SDL_Scancode.SDL_SCANCODE_VOLUMEDOWN },
+			{ (int) Keys.None,		SDL_Scancode.SDL_SCANCODE_UNKNOWN }
 		};
 
-		private static Keys ToXNAKey(ref uint sym, ref SDL.SDL_Scancode scancode)
+		private static Keys ToXNAKey(ref SDL_Keycode sym, ref SDL_Scancode scancode)
 		{
 			Keys retVal;
 			if (UseScancodes)
@@ -2707,12 +2657,12 @@ namespace Microsoft.Xna.Framework
 			{
 				return scancode;
 			}
-			SDL.SDL_Scancode retVal;
+			SDL_Scancode retVal;
 			if (INTERNAL_xnaMap.TryGetValue((int) scancode, out retVal))
 			{
 				Keys result;
 				// FIXME SDL3: Do we need mod state?
-				uint sym = SDL.SDL_GetKeyFromScancode(retVal, 0, true);
+				SDL_Keycode sym = SDL_GetKeyFromScancode(retVal, 0, true);
 				if (INTERNAL_keyMap.TryGetValue((int) sym, out result))
 				{
 					return result;
@@ -2730,33 +2680,6 @@ namespace Microsoft.Xna.Framework
 				);
 			}
 			return Keys.None;
-		}
-
-		#endregion
-
-		#region Private Static Win32 WM_PAINT Interop
-
-		private static SDL.SDL_EventFilter win32OnPaint = Win32OnPaint;
-		private static SDL.SDL_EventFilter prevEventFilter;
-		private static unsafe bool Win32OnPaint(IntPtr userdata, SDL.SDL_Event* evt)
-		{
-			if (evt->type == (uint) SDL.SDL_EventType.SDL_EVENT_WINDOW_EXPOSED)
-			{
-				foreach (Game game in activeGames)
-				{
-					if (	game.Window != null &&
-						evt->window.windowID == SDL.SDL_GetWindowID(game.Window.Handle)	)
-					{
-						game.RedrawWindow();
-						return false;
-					}
-				}
-			}
-			if (prevEventFilter != null)
-			{
-				return prevEventFilter(userdata, evt);
-			}
-			return true;
 		}
 
 		#endregion

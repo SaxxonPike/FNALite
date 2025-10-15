@@ -283,7 +283,7 @@ namespace Microsoft.Xna.Framework.Graphics
 
 		#region Private Disposal Variables
 
-		/* 
+		/*
 		 * Use weak GCHandles for the global resources list as we do not
 		 * know when a resource may be disposed and collected. We do not
 		 * want to prevent a resource from being collected by holding a
@@ -616,7 +616,7 @@ namespace Microsoft.Xna.Framework.Graphics
 
 		#region Public Present Method
 
-		public void Present()
+		public unsafe void Present()
 		{
 			FNA3D.FNA3D_SwapBuffers(
 				GLDevice,
@@ -626,12 +626,12 @@ namespace Microsoft.Xna.Framework.Graphics
 			);
 		}
 
-		public void Present(
+		public unsafe void Present(
 			Rectangle? sourceRectangle,
 			Rectangle? destinationRectangle,
-			IntPtr overrideWindowHandle
+			SDL_Window* overrideWindowHandle
 		) {
-			if (overrideWindowHandle == IntPtr.Zero)
+			if (overrideWindowHandle == null)
 			{
 				overrideWindowHandle = PresentationParameters.DeviceWindowHandle;
 			}
@@ -1608,7 +1608,7 @@ namespace Microsoft.Xna.Framework.Graphics
 				);
 			}
 
-			for (int sampler = 0; sampler < modifiedVertexSamplers.Length; sampler += 1) 
+			for (int sampler = 0; sampler < modifiedVertexSamplers.Length; sampler += 1)
 			{
 				if (!modifiedVertexSamplers[sampler])
 				{

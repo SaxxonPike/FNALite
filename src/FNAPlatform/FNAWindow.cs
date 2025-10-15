@@ -10,6 +10,8 @@
 #region Using Statements
 using System;
 using System.ComponentModel;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework
@@ -30,7 +32,7 @@ namespace Microsoft.Xna.Framework
 		#region Public GameWindow Properties
 
 		[DefaultValue(false)]
-		public override bool AllowUserResizing
+		public override unsafe bool AllowUserResizing
 		{
 			get
 			{
@@ -42,7 +44,7 @@ namespace Microsoft.Xna.Framework
 			}
 		}
 
-		public override Rectangle ClientBounds
+		public override unsafe Rectangle ClientBounds
 		{
 			get
 			{
@@ -56,7 +58,7 @@ namespace Microsoft.Xna.Framework
 			internal set;
 		}
 
-		public override IntPtr Handle
+		public override unsafe SDL_Window* Handle
 		{
 			get
 			{
@@ -64,7 +66,7 @@ namespace Microsoft.Xna.Framework
 			}
 		}
 
-		public override bool IsBorderlessEXT
+		public override unsafe bool IsBorderlessEXT
 		{
 			get
 			{
@@ -88,7 +90,7 @@ namespace Microsoft.Xna.Framework
 
 		#region Private Variables
 
-		private IntPtr window;
+		private unsafe SDL_Window* window;
 		private string deviceName;
 		private bool wantsFullscreen;
 
@@ -96,7 +98,7 @@ namespace Microsoft.Xna.Framework
 
 		#region Internal Constructor
 
-		internal FNAWindow(IntPtr nativeWindow, string display)
+		internal unsafe FNAWindow(SDL_Window* nativeWindow, string display)
 		{
 			window = nativeWindow;
 			deviceName = display;
@@ -112,7 +114,7 @@ namespace Microsoft.Xna.Framework
 			wantsFullscreen = willBeFullScreen;
 		}
 
-		public override void EndScreenDeviceChange(
+		public override unsafe void EndScreenDeviceChange(
 			string screenDeviceName,
 			int clientWidth,
 			int clientHeight
@@ -172,7 +174,7 @@ namespace Microsoft.Xna.Framework
 			FNALoggerEXT.LogWarn("Setting SupportedOrientations has no effect!");
 		}
 
-		protected override void SetTitle(string title)
+		protected override unsafe void SetTitle(string title)
 		{
 			FNAPlatform.SetWindowTitle(window, title);
 		}

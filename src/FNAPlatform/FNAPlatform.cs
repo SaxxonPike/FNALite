@@ -16,6 +16,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Input.Touch;
+using SDL;
+
 #endregion
 
 namespace Microsoft.Xna.Framework
@@ -24,7 +26,7 @@ namespace Microsoft.Xna.Framework
 	{
 		#region Static Constructor
 
-		static FNAPlatform()
+		static unsafe FNAPlatform()
 		{
 			/* I suspect you may have an urge to put an #if in here for new
 			 * FNAPlatform implementations.
@@ -36,16 +38,9 @@ namespace Microsoft.Xna.Framework
 			 * -flibit
 			 */
 
-			bool useSDL2 = Environment.GetEnvironmentVariable("FNA_PLATFORM_BACKEND") == "SDL2";
+			const bool useSDL2 = false;
 
-			if (!useSDL2)
-			{
-				SetEnv = SDL3_FNAPlatform.SetEnv;
-			}
-			else
-			{
-				SetEnv = SDL2_FNAPlatform.SetEnv;
-			}
+			SetEnv = SDL3_FNAPlatform.SetEnv;
 
 			// Built-in command line arguments
 			LaunchParameters args = new LaunchParameters();
@@ -109,7 +104,7 @@ namespace Microsoft.Xna.Framework
 			if (!useSDL2)
 			{
 				Malloc =			SDL3_FNAPlatform.Malloc;
-				Free =				SDL3.SDL.SDL_free;
+				Free =				SDL_free;
 				CreateWindow =			SDL3_FNAPlatform.CreateWindow;
 				DisposeWindow =			SDL3_FNAPlatform.DisposeWindow;
 				ApplyWindowChanges =		SDL3_FNAPlatform.ApplyWindowChanges;
@@ -161,61 +156,6 @@ namespace Microsoft.Xna.Framework
 				NeedsPlatformMainLoop = 	SDL3_FNAPlatform.NeedsPlatformMainLoop;
 				RunPlatformMainLoop =		SDL3_FNAPlatform.RunPlatformMainLoop;
 			}
-			else
-			{
-				Malloc =			SDL2_FNAPlatform.Malloc;
-				Free =				SDL2.SDL.SDL_free;
-				CreateWindow =			SDL2_FNAPlatform.CreateWindow;
-				DisposeWindow =			SDL2_FNAPlatform.DisposeWindow;
-				ApplyWindowChanges =		SDL2_FNAPlatform.ApplyWindowChanges;
-				ScaleForWindow =		SDL2_FNAPlatform.ScaleForWindow;
-				GetWindowBounds =		SDL2_FNAPlatform.GetWindowBounds;
-				GetWindowResizable =		SDL2_FNAPlatform.GetWindowResizable;
-				SetWindowResizable =		SDL2_FNAPlatform.SetWindowResizable;
-				GetWindowBorderless =		SDL2_FNAPlatform.GetWindowBorderless;
-				SetWindowBorderless =		SDL2_FNAPlatform.SetWindowBorderless;
-				SetWindowTitle =		SDL2_FNAPlatform.SetWindowTitle;
-				IsScreenKeyboardShown =		SDL2_FNAPlatform.IsScreenKeyboardShown;
-				RegisterGame =			SDL2_FNAPlatform.RegisterGame;
-				UnregisterGame =		SDL2_FNAPlatform.UnregisterGame;
-				PollEvents =			SDL2_FNAPlatform.PollEvents;
-				GetGraphicsAdapters =		SDL2_FNAPlatform.GetGraphicsAdapters;
-				GetCurrentDisplayMode =		SDL2_FNAPlatform.GetCurrentDisplayMode;
-				GetKeyFromScancode =		SDL2_FNAPlatform.GetKeyFromScancode;
-				IsTextInputActive =		SDL2_FNAPlatform.IsTextInputActive;
-				StartTextInput =		SDL2_FNAPlatform.StartTextInput;
-				StopTextInput =			SDL2_FNAPlatform.StopTextInput;
-				SetTextInputRectangle =		SDL2_FNAPlatform.SetTextInputRectangle;
-				GetMouseState =			SDL2_FNAPlatform.GetMouseState;
-				SetMousePosition =		SDL2.SDL.SDL_WarpMouseInWindow;
-				OnIsMouseVisibleChanged =	SDL2_FNAPlatform.OnIsMouseVisibleChanged;
-				GetRelativeMouseMode =		SDL2_FNAPlatform.GetRelativeMouseMode;
-				SetRelativeMouseMode =		SDL2_FNAPlatform.SetRelativeMouseMode;
-				GetGamePadCapabilities =	SDL2_FNAPlatform.GetGamePadCapabilities;
-				GetGamePadState =		SDL2_FNAPlatform.GetGamePadState;
-				SetGamePadVibration =		SDL2_FNAPlatform.SetGamePadVibration;
-				SetGamePadTriggerVibration =	SDL2_FNAPlatform.SetGamePadTriggerVibration;
-				GetGamePadGUID =		SDL2_FNAPlatform.GetGamePadGUID;
-				SetGamePadLightBar =		SDL2_FNAPlatform.SetGamePadLightBar;
-				GetGamePadGyro = 		SDL2_FNAPlatform.GetGamePadGyro;
-				GetGamePadAccelerometer =	SDL2_FNAPlatform.GetGamePadAccelerometer;
-				GetStorageRoot =		SDL2_FNAPlatform.GetStorageRoot;
-				GetDriveInfo =			SDL2_FNAPlatform.GetDriveInfo;
-				ReadFileToPointer =		SDL2_FNAPlatform.ReadToPointer;
-				FreeFilePointer =		SDL2_FNAPlatform.FreeFilePointer;
-				ShowRuntimeError =		SDL2_FNAPlatform.ShowRuntimeError;
-				GetMicrophones =		SDL2_FNAPlatform.GetMicrophones;
-				GetMicrophoneSamples =		SDL2_FNAPlatform.GetMicrophoneSamples;
-				GetMicrophoneQueuedBytes =	SDL2_FNAPlatform.GetMicrophoneQueuedBytes;
-				StartMicrophone =		SDL2_FNAPlatform.StartMicrophone;
-				StopMicrophone =		SDL2_FNAPlatform.StopMicrophone;
-				GetTouchCapabilities =		SDL2_FNAPlatform.GetTouchCapabilities;
-				UpdateTouchPanelState =		SDL2_FNAPlatform.UpdateTouchPanelState;
-				GetNumTouchFingers =		SDL2_FNAPlatform.GetNumTouchFingers;
-				SupportsOrientationChanges =	SDL2_FNAPlatform.SupportsOrientationChanges;
-				NeedsPlatformMainLoop = 	SDL2_FNAPlatform.NeedsPlatformMainLoop;
-				RunPlatformMainLoop =		SDL2_FNAPlatform.RunPlatformMainLoop;
-			}
 
 			FNALoggerEXT.Initialize();
 
@@ -223,11 +163,6 @@ namespace Microsoft.Xna.Framework
 			{
 				AppDomain.CurrentDomain.ProcessExit += SDL3_FNAPlatform.ProgramExit;
 				TitleLocation = SDL3_FNAPlatform.ProgramInit(args);
-			}
-			else
-			{
-				AppDomain.CurrentDomain.ProcessExit += SDL2_FNAPlatform.ProgramExit;
-				TitleLocation = SDL2_FNAPlatform.ProgramInit(args);
 			}
 
 			/* Do this AFTER ProgramInit so the platform library
@@ -286,8 +221,8 @@ namespace Microsoft.Xna.Framework
 		public delegate void DisposeWindowFunc(GameWindow window);
 		public static readonly DisposeWindowFunc DisposeWindow;
 
-		public delegate void ApplyWindowChangesFunc(
-			IntPtr window,
+		public unsafe delegate void ApplyWindowChangesFunc(
+			SDL_Window* window,
 			int clientWidth,
 			int clientHeight,
 			bool wantsFullscreen,
@@ -296,28 +231,28 @@ namespace Microsoft.Xna.Framework
 		);
 		public static readonly ApplyWindowChangesFunc ApplyWindowChanges;
 
-		public delegate void ScaleForWindowFunc(IntPtr window, bool invert, ref int w, ref int h);
+		public unsafe delegate void ScaleForWindowFunc(SDL_Window* window, bool invert, ref int w, ref int h);
 		public static readonly ScaleForWindowFunc ScaleForWindow;
 
-		public delegate Rectangle GetWindowBoundsFunc(IntPtr window);
+		public unsafe delegate Rectangle GetWindowBoundsFunc(SDL_Window* window);
 		public static readonly GetWindowBoundsFunc GetWindowBounds;
 
-		public delegate bool GetWindowResizableFunc(IntPtr window);
+		public unsafe delegate bool GetWindowResizableFunc(SDL_Window* window);
 		public static readonly GetWindowResizableFunc GetWindowResizable;
 
-		public delegate void SetWindowResizableFunc(IntPtr window, bool resizable);
+		public unsafe delegate void SetWindowResizableFunc(SDL_Window* window, bool resizable);
 		public static readonly SetWindowResizableFunc SetWindowResizable;
 
-		public delegate bool GetWindowBorderlessFunc(IntPtr window);
+		public unsafe delegate bool GetWindowBorderlessFunc(SDL_Window* window);
 		public static readonly GetWindowBorderlessFunc GetWindowBorderless;
 
-		public delegate void SetWindowBorderlessFunc(IntPtr window, bool borderless);
+		public unsafe delegate void SetWindowBorderlessFunc(SDL_Window* window, bool borderless);
 		public static readonly SetWindowBorderlessFunc SetWindowBorderless;
 
-		public delegate void SetWindowTitleFunc(IntPtr window, string title);
+		public unsafe delegate void SetWindowTitleFunc(SDL_Window* window, string title);
 		public static readonly SetWindowTitleFunc SetWindowTitle;
 
-		public delegate bool IsScreenKeyboardShownFunc(IntPtr window);
+		public unsafe delegate bool IsScreenKeyboardShownFunc(SDL_Window* window);
 		public static readonly IsScreenKeyboardShownFunc IsScreenKeyboardShown;
 
 		public delegate GraphicsAdapter RegisterGameFunc(Game game);
@@ -343,20 +278,20 @@ namespace Microsoft.Xna.Framework
 		public delegate Keys GetKeyFromScancodeFunc(Keys scancode);
 		public static readonly GetKeyFromScancodeFunc GetKeyFromScancode;
 
-		public delegate bool IsTextInputActiveFunc(IntPtr window);
+		public unsafe delegate bool IsTextInputActiveFunc(SDL_Window* window);
 		public static readonly IsTextInputActiveFunc IsTextInputActive;
 
-		public delegate void StartTextInputFunc(IntPtr window);
+		public unsafe delegate void StartTextInputFunc(SDL_Window* window);
 		public static readonly StartTextInputFunc StartTextInput;
 
-		public delegate void StopTextInputFunc(IntPtr window);
+		public unsafe delegate void StopTextInputFunc(SDL_Window* window);
 		public static readonly StopTextInputFunc StopTextInput;
 
-		public delegate void SetTextInputRectangleFunc(IntPtr window, Rectangle rectangle);
+		public unsafe delegate void SetTextInputRectangleFunc(SDL_Window* window, Rectangle rectangle);
 		public static readonly SetTextInputRectangleFunc SetTextInputRectangle;
 
-		public delegate void GetMouseStateFunc(
-			IntPtr window,
+		public unsafe delegate void GetMouseStateFunc(
+			SDL_Window* window,
 			out int x,
 			out int y,
 			out ButtonState left,
@@ -367,8 +302,8 @@ namespace Microsoft.Xna.Framework
 		);
 		public static readonly GetMouseStateFunc GetMouseState;
 
-		public delegate void SetMousePositionFunc(
-			IntPtr window,
+		public unsafe delegate void SetMousePositionFunc(
+			SDL_Window* window,
 			int x,
 			int y
 		);
@@ -377,10 +312,10 @@ namespace Microsoft.Xna.Framework
 		public delegate void OnIsMouseVisibleChangedFunc(bool visible);
 		public static readonly OnIsMouseVisibleChangedFunc OnIsMouseVisibleChanged;
 
-		public delegate bool GetRelativeMouseModeFunc(IntPtr window);
+		public unsafe delegate bool GetRelativeMouseModeFunc(SDL_Window* window);
 		public static readonly GetRelativeMouseModeFunc GetRelativeMouseMode;
 
-		public delegate void SetRelativeMouseModeFunc(IntPtr window, bool enable);
+		public unsafe delegate void SetRelativeMouseModeFunc(SDL_Window* window, bool enable);
 		public static readonly SetRelativeMouseModeFunc SetRelativeMouseMode;
 
 		public delegate GamePadCapabilities GetGamePadCapabilitiesFunc(int index);
@@ -437,20 +372,20 @@ namespace Microsoft.Xna.Framework
 		public static readonly GetMicrophonesFunc GetMicrophones;
 
 		public delegate int GetMicrophoneSamplesFunc(
-			uint handle,
+			SDL_AudioDeviceID handle,
 			byte[] buffer,
 			int offset,
 			int count
 		);
 		public static readonly GetMicrophoneSamplesFunc GetMicrophoneSamples;
 
-		public delegate int GetMicrophoneQueuedBytesFunc(uint handle);
+		public delegate int GetMicrophoneQueuedBytesFunc(SDL_AudioDeviceID handle);
 		public static readonly GetMicrophoneQueuedBytesFunc GetMicrophoneQueuedBytes;
 
-		public delegate void StartMicrophoneFunc(uint handle);
+		public delegate void StartMicrophoneFunc(SDL_AudioDeviceID handle);
 		public static readonly StartMicrophoneFunc StartMicrophone;
 
-		public delegate void StopMicrophoneFunc(uint handle);
+		public delegate void StopMicrophoneFunc(SDL_AudioDeviceID handle);
 		public static readonly StopMicrophoneFunc StopMicrophone;
 
 		public delegate TouchPanelCapabilities GetTouchCapabilitiesFunc();

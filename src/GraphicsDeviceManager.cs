@@ -401,7 +401,7 @@ namespace Microsoft.Xna.Framework
 
 		#region Private Methods
 
-		private void INTERNAL_OnClientSizeChanged(object sender, EventArgs e)
+		private unsafe void INTERNAL_OnClientSizeChanged(object sender, EventArgs e)
 		{
 			GameWindow window = (sender as GameWindow);
 
@@ -512,7 +512,7 @@ namespace Microsoft.Xna.Framework
 
 		#region IGraphicsDeviceManager Methods
 
-		void IGraphicsDeviceManager.CreateDevice()
+		unsafe void IGraphicsDeviceManager.CreateDevice()
 		{
 			// This function can recreate the device from scratch!
 			if (graphicsDevice != null)

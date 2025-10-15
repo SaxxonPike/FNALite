@@ -238,7 +238,7 @@ namespace Microsoft.Xna.Framework
 
 		#region Public Constructor
 
-		public Game()
+		public unsafe Game()
 		{
 			AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
 

@@ -1,15 +1,19 @@
 #region License
+
 /* FNA - XNA4 Reimplementation for Desktop Platforms
  * Copyright 2009-2024 Ethan Lee and the MonoGame Team
  *
  * Released under the Microsoft Public License.
  * See LICENSE for details.
  */
+
 #endregion
 
 #region Using Statements
+
 using System;
 using System.Collections.ObjectModel;
+
 #endregion
 
 namespace Microsoft.Xna.Framework.Audio
@@ -28,6 +32,7 @@ namespace Microsoft.Xna.Framework.Audio
 						FNAPlatform.GetMicrophones()
 					);
 				}
+
 				return micList;
 			}
 		}
@@ -40,6 +45,7 @@ namespace Microsoft.Xna.Framework.Audio
 				{
 					return null;
 				}
+
 				return All[0];
 			}
 		}
@@ -50,18 +56,16 @@ namespace Microsoft.Xna.Framework.Audio
 
 		public TimeSpan BufferDuration
 		{
-			get
-			{
-				return bufferDuration;
-			}
+			get { return bufferDuration; }
 			set
 			{
-				if (	value.Milliseconds < 100 ||
-					value.Milliseconds > 1000 ||
-					value.Milliseconds % 10 != 0	)
+				if (value.Milliseconds < 100 ||
+				    value.Milliseconds > 1000 ||
+				    value.Milliseconds % 10 != 0)
 				{
 					throw new ArgumentOutOfRangeException();
 				}
+
 				bufferDuration = value;
 			}
 		}
@@ -77,17 +81,10 @@ namespace Microsoft.Xna.Framework.Audio
 
 		public int SampleRate
 		{
-			get
-			{
-				return SAMPLERATE;
-			}
+			get { return SAMPLERATE; }
 		}
 
-		public MicrophoneState State
-		{
-			get;
-			private set;
-		}
+		public MicrophoneState State { get; private set; }
 
 		#endregion
 
@@ -100,7 +97,7 @@ namespace Microsoft.Xna.Framework.Audio
 		#region Private Variables
 
 		private TimeSpan bufferDuration;
-		private uint handle;
+		private SDL_AudioDeviceID handle;
 
 		#endregion
 
@@ -129,7 +126,7 @@ namespace Microsoft.Xna.Framework.Audio
 
 		#region Internal Constructor
 
-		internal Microphone(uint id, string name)
+		internal Microphone(SDL_AudioDeviceID id, string name)
 		{
 			handle = id;
 			Name = name;
@@ -152,10 +149,12 @@ namespace Microsoft.Xna.Framework.Audio
 			{
 				throw new ArgumentException("buffer is null!");
 			}
+
 			if (offset < 0 || offset > buffer.Length)
 			{
 				throw new ArgumentException("offset");
 			}
+
 			if (count <= 0 || (offset + count) > buffer.Length)
 			{
 				throw new ArgumentException("count");
@@ -205,8 +204,8 @@ namespace Microsoft.Xna.Framework.Audio
 
 		internal void CheckBuffer()
 		{
-			if (	BufferReady != null &&
-				GetSampleDuration(FNAPlatform.GetMicrophoneQueuedBytes(handle)) > bufferDuration	)
+			if (BufferReady != null &&
+			    GetSampleDuration(FNAPlatform.GetMicrophoneQueuedBytes(handle)) > bufferDuration)
 			{
 				BufferReady(this, EventArgs.Empty);
 			}
